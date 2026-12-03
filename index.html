@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Perpustakaan SMK Pratama Mulya Karawang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --ink:#11221b;
+  --ink2:#586961;
+  --line:#e3dfd3;
+  --bg:#f6f4ee;
+  --card:#ffffff;
+  --em:#0b5d3b;
+  --em2:#0e7a4d;
+  --em-deep:#06382a;
+  --em-soft:#e8f2ec;
+  --gold:#b48d35;
+  --gold-soft:#f6eed7;
+  --red:#b83227;
+  --red-soft:#fdeceb;
+  --amber:#945d00;
+  --amber-soft:#fff3db;
+  --ok:#0b6b42;
+  --ok-soft:#e5f5ec;
+  --r:14px;
+  --sh:0 1px 2px rgba(17,34,27,.04),0 10px 26px rgba(17,34,27,.055);
+  --sans:"Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cert-display:"Cinzel","Cormorant Garamond",Georgia,serif;
+  --cert-body:"Cormorant Garamond",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.55;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.hidden{display:none!important}
+h1,h2,h3,h4{font-family:var(--sans);letter-spacing:-0.015em}
+
+/* AUTH */
+.auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.auth-hero{
+  position:relative;overflow:hidden;color:#fff;padding:52px 56px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:radial-gradient(900px 520px at 10% 0%,#0f7a4f55,transparent 60%),linear-gradient(160deg,#06382a 0%,#0a5238 55%,#0b6b46 100%)
+}
+.auth-hero::after{
+  content:"";position:absolute;right:-120px;bottom:-120px;width:420px;height:420px;
+  border-radius:50%;border:1px solid #b8923a66;
+  box-shadow:0 0 0 40px #b8923a14,0 0 0 90px #b8923a0d
+}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.brand img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:12px;padding:5px}
+.brand b{font-family:var(--sans);font-weight:700;font-size:1.04rem;letter-spacing:-0.01em}
+.hero-copy{position:relative;z-index:1}
+.hero-copy .kicker{color:#e7c97a;font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.hero-copy h1{font-size:2.45rem;line-height:1.14;margin-bottom:16px;font-weight:800;letter-spacing:-0.025em}
+.hero-copy p{color:#d6e8de;max-width:460px;margin-bottom:24px;font-size:.96rem}
+.hero-points{display:grid;gap:10px;font-size:.88rem;color:#e6f2ec}
+.hero-points span::before{content:"•";color:#e7c97a;font-weight:700;margin-right:10px}
+.hero-foot{position:relative;z-index:1;font-size:.8rem;color:#b9d3c6}
+.auth-panel{background:#fff;display:flex;align-items:center;justify-content:center;padding:40px 36px}
+.auth-box{width:100%;max-width:410px}
+.auth-box h2{font-size:1.65rem;font-weight:800;margin-bottom:4px}
+.auth-box .sub{color:var(--ink2);font-size:.9rem;margin-bottom:22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--em-soft);border-radius:12px;padding:4px;margin-bottom:22px}
+.tabs button{border:0;background:transparent;padding:9px;border-radius:9px;font:600 .86rem var(--sans);color:var(--ink2);cursor:pointer;transition:.15s}
+.tabs button.on{background:#fff;color:var(--em);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.copy-note{text-align:center;font-size:.76rem;color:var(--ink2);margin-top:26px}
+
+/* FORM & CONTROLS */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:5px;color:var(--ink)}
+.control{
+  width:100%;padding:10px 12px;border:1px solid #d8d3c4;border-radius:10px;
+  font:.88rem var(--sans);color:var(--ink);background:#fff;transition:.15s
+}
+.control:focus{outline:0;border-color:var(--em2);box-shadow:0 0 0 3px #0e7a4d1f}
+.control[readonly]{background:#f6f4ec;color:#3d4d45}
+.passw{position:relative}.passw .control{padding-right:72px}
+.passw button{
+  position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;
+  background:var(--em-soft);color:var(--em);font:700 .72rem var(--sans);
+  padding:5px 9px;border-radius:7px;cursor:pointer
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 16px;border-radius:10px;border:1px solid transparent;
+  font:600 .85rem var(--sans);cursor:pointer;transition:.15s;white-space:nowrap
+}
+.btn-p{background:var(--em);color:#fff}.btn-p:hover{background:var(--em-deep)}
+.btn-g{background:var(--gold);color:#fff}.btn-g:hover{background:#977426}
+.btn-w{background:#fff;color:var(--ink);border-color:var(--line)}.btn-w:hover{background:var(--em-soft)}
+.btn-r{background:#fff;color:var(--red);border-color:#f0c6c0}.btn-r:hover{background:var(--red-soft)}
+.btn-sm{padding:6px 11px;font-size:.78rem;border-radius:8px}
+.btn-b{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:none;border:0;color:var(--red);cursor:pointer;padding:5px 7px;border-radius:7px;font-size:.88rem}.ghost:hover{background:var(--red-soft)}
+.note{padding:10px 13px;border-radius:10px;font-size:.84rem;margin-bottom:14px}
+.note-e{background:var(--red-soft);color:var(--red);border:1px solid #f1c7c1}
+.note-o{background:var(--ok-soft);color:var(--ok);border:1px solid #bfe6cf}
+.note-i{background:var(--gold-soft);color:#6b5217;border:1px solid #ecd9a3}
+
+/* SHELL */
+.shell{display:flex;min-height:100vh}
+.side{
+  width:254px;background:linear-gradient(180deg,#06382a,#08452f);color:#d9ebe1;
+  position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:40;transition:transform .2s
+}
+.side-top{padding:20px 18px;display:flex;gap:11px;align-items:center;border-bottom:1px solid #ffffff1a}
+.side-top img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
+.side-top b{display:block;font-weight:700;color:#fff;font-size:.95rem;line-height:1.2}
+.side-top small{color:#e7c97a;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.menu{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:3px}
+.menu-label{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#8fb3a1;padding:10px 12px 5px;font-weight:700}
+.mi{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border:0;background:none;
+  color:#cfe3d8;font:500 .87rem var(--sans);border-radius:10px;cursor:pointer;text-align:left;width:100%;transition:.15s
+}
+.mi:hover{background:#ffffff12;color:#fff}
+.mi.on{background:#ffffff1f;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #e7c97a}
+.side-bot{padding:14px;border-top:1px solid #ffffff1a}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.who .av{
+  width:36px;height:36px;border-radius:50%;background:#e7c97a;color:#06382a;
+  font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.84rem
+}
+.who b{display:block;color:#fff;font-size:.84rem}.who small{font-size:.72rem;color:#9fc2b0}
+.side-bot .btn{width:100%;background:#ffffff14;color:#fff;border-color:#ffffff22}.side-bot .btn:hover{background:#ffffff26}
+.work{flex:1;margin-left:254px;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;padding:24px 32px 8px}
+.top h1{font-size:1.6rem;font-weight:800;letter-spacing:-0.02em}
+.crumb{font-size:.8rem;color:var(--ink2)}
+.burger{display:none;background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;margin-right:10px}
+.body{padding:14px 32px 30px;flex:1}
+.foot{
+  padding:14px 32px;border-top:1px solid var(--line);background:#fff;
+  font-size:.78rem;color:var(--ink2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px
+}
+
+/* CARDS & TABLES */
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px 22px;box-shadow:var(--sh);margin-bottom:20px
+}
+.ptitle{font-size:1.02rem;font-weight:700;margin-bottom:12px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:20px}
+.stat{
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden
+}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold)}
+.stat .l{font-size:.72rem;color:var(--ink2);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-size:1.8rem;font-weight:800;margin-top:3px;letter-spacing:-0.02em;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;align-items:start}
+.two-eq{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.tbox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);background:#faf8f1;font-weight:700}
+small,.muted{color:var(--ink2)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.71rem;font-weight:700}
+.p-g{background:var(--ok-soft);color:var(--ok)}
+.p-a{background:var(--amber-soft);color:var(--amber)}
+.p-r{background:var(--red-soft);color:var(--red)}
+.p-b{background:var(--gold-soft);color:#6b5217}
+
+/* AWARD / TOP VISITOR PANEL (ADMIN ONLY) */
+.award-box{
+  display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center;
+  background:linear-gradient(135deg,#fcfaf3 0%,#f5f9f6 100%);
+  border:1px solid #dfd4b3;border-radius:14px;padding:18px 20px
+}
+.award-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;
+  background:var(--gold-soft);color:#755814;font-size:.72rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;border:1px solid #e7d49c
+}
+.award-winner{font-size:1.35rem;font-weight:800;color:var(--em-deep);letter-spacing:-0.02em;margin-bottom:4px}
+.award-meta{font-size:.84rem;color:var(--ink2);margin-bottom:12px}
+.rank-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px
+}
+.rank-item:last-child{margin-bottom:0}
+.rank-num{
+  width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;
+  justify-content:center;font-weight:700;font-size:.78rem;background:var(--em-soft);color:var(--em);flex-shrink:0
+}
+.rank-item:first-child .rank-num{background:var(--gold-soft);color:#7a5b12}
+
+/* CERTIFICATE (FORMAL ELEGANT DESIGN FOR PDF EXPORT) */
+.cert-stage{
+  width:100%;overflow-x:auto;padding:8px 0;display:flex;justify-content:center
+}
+.certificate{
+  width:920px;min-width:920px;height:650px;position:relative;
+  background:#fffdf8;color:#15241d;padding:28px;
+  box-shadow:0 18px 45px rgba(17,34,27,.12);
+  border:1px solid #d6c38d;display:flex;flex-direction:column;justify-content:space-between;
+  font-family:var(--cert-body)
+}
+.cert-frame-outer{
+  border:2.5px solid #b48d35;height:100%;width:100%;padding:8px;
+  display:flex;flex-direction:column;position:relative
+}
+.cert-frame-inner{
+  border:1.5px solid #0b5d3b;height:100%;width:100%;padding:26px 44px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:
+    radial-gradient(circle at 0% 0%,rgba(180,141,53,.09),transparent 28%),
+    radial-gradient(circle at 100% 0%,rgba(11,93,59,.07),transparent 28%),
+    radial-gradient(circle at 0% 100%,rgba(11,93,59,.07),transparent 28%),
+    radial-gradient(circle at 100% 100%,rgba(180,141,53,.09),transparent 28%),
+    #fffdf8
+}
+.cert-header{
+  display:grid;grid-template-columns:84px 1fr 84px;align-items:center;gap:14px;
+  padding-bottom:12px;border-bottom:1px solid #decb95
+}
+.cert-logo{
+  width:76px;height:76px;object-fit:contain;margin:0 auto;display:block
+}
+.cert-logo-fb{
+  width:76px;height:76px;border-radius:50%;border:1.5px solid #b48d35;
+  display:flex;align-items:center;justify-content:center;font-family:var(--sans);
+  font-weight:800;font-size:.7rem;color:#06382a;background:#f7f2e2;margin:0 auto;text-align:center
+}
+.cert-school{text-align:center}
+.cert-school .kicker{
+  font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:#8c691e;margin-bottom:2px
+}
+.cert-school h2{
+  font-family:var(--cert-display);font-size:1.38rem;font-weight:700;
+  color:#06382a;letter-spacing:.04em;line-height:1.2
+}
+.cert-school p{
+  font-family:var(--sans);font-size:.7rem;color:#52635b;margin-top:2px
+}
+.cert-title-block{text-align:center;margin:8px 0 4px}
+.cert-title-block h1{
+  font-family:var(--cert-display);font-size:2.05rem;font-weight:700;
+  color:#06382a;letter-spacing:.08em;line-height:1.1
+}
+.cert-subtitle{
+  display:inline-block;margin-top:4px;padding:3px 18px;
+  border-top:1px solid #c7ae6b;border-bottom:1px solid #c7ae6b;
+  font-family:var(--sans);font-size:.74rem;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:#8c691e
+}
+.cert-body{text-align:center;margin:4px 0}
+.cert-lead{font-size:1.05rem;font-style:italic;color:#46574f;margin-bottom:4px}
+.cert-recipient{
+  font-family:var(--cert-display);font-size:2.05rem;font-weight:700;
+  color:#11221b;line-height:1.15;padding-bottom:6px;
+  border-bottom:1.5px solid #b48d35;display:inline-block;min-width:360px;max-width:680px
+}
+.cert-student-meta{
+  font-family:var(--sans);font-size:.84rem;font-weight:600;color:#2f4239;
+  margin-top:7px;letter-spacing:.02em
+}
+.cert-desc{
+  max-width:690px;margin:8px auto 0;font-size:1.04rem;line-height:1.45;color:#24352d
+}
+.cert-desc strong{color:#06382a;font-weight:700}
+.cert-sigs{
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;
+  margin-top:10px;padding-top:4px
+}
+.cert-sig-col{text-align:center;font-family:var(--sans)}
+.cert-sig-date{font-size:.76rem;color:#52635b;margin-bottom:2px}
+.cert-sig-role{font-size:.8rem;font-weight:600;color:#23342c}
+.cert-sig-line{
+  width:240px;margin:48px auto 5px;border-bottom:1px solid #23342c
+}
+.cert-sig-name{font-size:.86rem;font-weight:700;color:#06382a}
+.cert-sig-nip{font-size:.7rem;color:#62736b;margin-top:1px}
+
+/* CATALOG */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:18px}
+.book{
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;transition:.2s
+}
+.book:hover{transform:translateY(-3px)}
+.cover{
+  height:164px;padding:14px;display:flex;flex-direction:column;
+  justify-content:space-between;color:#fff;background-size:cover;
+  background-position:center;position:relative
+}
+.cover>*{position:relative;z-index:1}
+.cover.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0003,#000b)}
+.cover .ct{font-weight:700;font-size:.98rem;line-height:1.25;text-shadow:0 1px 4px #0008}
+.tag{align-self:flex-start;background:#ffffffee;color:var(--ink);font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:99px}
+.a1{background:linear-gradient(135deg,#06382a,#0e7a4d)}
+.a2{background:linear-gradient(135deg,#0f4c5c,#2a9d8f)}
+.a3{background:linear-gradient(135deg,#4a5d23,#8aa13b)}
+.a4{background:linear-gradient(135deg,#5b3a12,#b8923a)}
+.binfo{padding:13px 14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.binfo h4{font-size:.92rem;font-weight:700}.binfo .m{font-size:.76rem;color:var(--ink2)}
+.bfoot{
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--line);padding-top:9px;font-size:.8rem;font-weight:700;color:var(--em)
+}
+
+/* MEMBERS */
+.mrow{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px
+}
+.mav{
+  width:40px;height:40px;border-radius:50%;background:var(--em-soft);color:var(--em);
+  font-weight:700;font-size:.84rem;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;flex-shrink:0
+}
+.mav img{width:100%;height:100%;object-fit:cover}
+.modal{
+  position:fixed;inset:0;background:#06140ecc;backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:18px;z-index:80;overflow:auto
+}
+.modal-c{background:#fff;border-radius:18px;width:100%;max-width:600px;padding:22px;box-shadow:0 30px 60px #0006;max-height:92vh;overflow-y:auto}
+.ac{position:relative}
+.acm{
+  position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--em2);
+  border-radius:0 0 10px 10px;max-height:200px;overflow:auto;z-index:30;box-shadow:var(--sh)
+}
+.acr{padding:9px 12px;font-size:.84rem;cursor:pointer;border-bottom:1px solid #f1eee3}.acr:hover{background:var(--em-soft)}
+
+/* KOP & TTD (ON-SCREEN PREVIEW) */
+.kop{display:flex;align-items:center;gap:14px;padding-bottom:12px;margin-bottom:14px;border-bottom:3px double var(--em)}
+.kop img{width:58px;height:58px;object-fit:contain}
+.kop div{flex:1;text-align:center}
+.kop h2{font-size:1rem;font-weight:800;color:var(--em)}.kop p{font-size:.76rem;color:var(--ink2)}
+.ttd{display:flex;justify-content:flex-end;margin-top:20px}
+.ttd div{width:235px;text-align:center;font-size:.82rem}
+.ttd .sp{height:48px}.ttd b{text-decoration:underline}
+
+/* MEMBER CARD (85.6 x 54 ratio) */
+.idwrap{display:flex;justify-content:center;padding:6px 0}
+.idcard{
+  width:520px;max-width:100%;aspect-ratio:1.586/1;border-radius:20px;
+  position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(500px 260px at 100% 0%,#1a9a6633,transparent 60%),linear-gradient(135deg,#052e22 0%,#0a5a3c 60%,#0d7048 100%);
+  box-shadow:0 20px 40px #06382a55;padding:20px 22px;display:flex;flex-direction:column;font-family:var(--sans)
+}
+.idcard::before{
+  content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;
+  border-radius:50%;border:1px solid #e7c97a55;
+  box-shadow:0 0 0 22px #e7c97a12,0 0 0 48px #e7c97a0a
+}
+.idcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#b8923a,#f0d98c,#b8923a)}
+.id-head{display:flex;align-items:center;gap:10px;position:relative;z-index:1;padding-bottom:9px;border-bottom:1px solid #ffffff2e}
+.id-head img{width:36px;height:36px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
+.id-head b{display:block;font-weight:700;font-size:.78rem;letter-spacing:.02em;line-height:1.2}
+.id-head small{color:#e7c97a;font-size:.58rem;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
+.id-main{display:flex;gap:16px;align-items:center;flex:1;position:relative;z-index:1;padding-top:10px}
+.id-photo{
+  width:92px;height:116px;border-radius:12px;border:2px solid #e7c97a;
+  background:#ffffff1f;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  font:700 1.45rem var(--sans);flex-shrink:0
+}
+.id-photo img{width:100%;height:100%;object-fit:cover}
+.id-info{flex:1;min-width:0}
+.id-info .nm{font-size:1.16rem;font-weight:800;line-height:1.18;margin-bottom:6px;letter-spacing:-0.015em}
+.id-info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.72rem}
+.id-info dt{color:#a9d1bd}.id-info dd{font-weight:600}
+.id-qr{background:#fff;border-radius:12px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0}
+.id-qr .qrimg{width:96px;height:96px;display:block}
+.id-qr .qrimg svg,.id-qr .qrimg img{width:100%;height:100%}
+.id-qr small{color:#10211a;font-size:.52rem;font-weight:700;letter-spacing:.08em}
+.id-foot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;font-size:.62rem;color:#bfdccd;padding-bottom:4px}
+.id-foot b{color:#fff}
+
+/* VERIFY PAGE */
+.verify{min-height:100vh;background:linear-gradient(160deg,#06382a,#0a5238);display:flex;align-items:center;justify-content:center;padding:22px}
+.vcard{background:#fff;border-radius:22px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 30px 70px #0006}
+.vtop{background:linear-gradient(135deg,#052e22,#0b6b46);color:#fff;padding:20px 24px;display:flex;align-items:center;gap:12px}
+.vtop img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
+.vtop b{display:block;font-weight:700;font-size:.96rem;line-height:1.2}
+.vtop small{color:#e7c97a;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.vbody{padding:26px 24px;text-align:center}
+.vphoto{
+  width:130px;height:160px;border-radius:16px;border:3px solid var(--gold);
+  margin:0 auto 14px;background:var(--em-soft);display:flex;align-items:center;
+  justify-content:center;font:700 1.9rem var(--sans);color:var(--em);overflow:hidden
+}
+.vphoto img{width:100%;height:100%;object-fit:cover}
+.vbody h2{font-size:1.42rem;font-weight:800;margin-bottom:6px}
+.vlist{text-align:left;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vlist div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:.86rem}
+.vlist div:last-child{border:0}.vlist span{color:var(--ink2)}.vlist b{text-align:right}
+.vfoot{padding:14px 24px;background:#faf8f1;font-size:.74rem;color:var(--ink2);text-align:center}
+
+.force-hide{display:none!important}
+@media(max-width:980px){
+  .auth{grid-template-columns:1fr}.auth-hero{padding:30px 26px;gap:22px}.hero-copy h1{font-size:1.95rem}
+  .two,.two-eq,.award-box{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+  .side{transform:translateX(-100%)}.side.open{transform:none}.work{margin-left:0}.burger{display:inline-flex}
+  .top,.body,.foot{padding-left:16px;padding-right:16px}.row2{grid-template-columns:1fr}
+  .idcard{padding:14px}.id-photo{width:70px;height:92px}.id-qr .qrimg{width:72px;height:72px}.id-info .nm{font-size:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HALAMAN VERIFIKASI (PUBLIK, DARI QR) ============ -->
+<section id="verify-screen" class="verify hidden"><div class="vcard" id="verify-card"></div></section>
+
+<!-- ============ LOGIN / DAFTAR ============ -->
+<section id="login-screen" class="auth hidden">
+  <div class="auth-hero">
+    <div class="brand"><img src="logo smk pmk.png" alt="Logo" onerror="this.style.display='none'"><b>Perpustakaan Digital</b></div>
+    <div class="hero-copy">
+      <div class="kicker">Sistem Informasi Perpustakaan</div>
+      <h1>SMK Pratama Mulya Karawang</h1>
+      <p>Kelola sirkulasi, katalog, dan keanggotaan dalam satu tempat. Anggota dapat meminjam buku langsung dari katalog, melihat riwayat, dan memiliki kartu digital ber-QR.</p>
+      <div class="hero-points"><span>Kartu anggota digital dengan QR verifikasi</span><span>Peminjaman mandiri maksimal 14 hari</span><span>Laporan clean siap unduh PDF &amp; Excel</span></div>
+    </div>
+    <div class="hero-foot">Jl. Gono Tirtowijoyo, Desa Kutapohaci, Kec. Ciampel, Kab. Karawang, Jawa Barat 41363</div>
+  </div>
+  <div class="auth-panel"><div class="auth-box">
+    <h2 id="auth-title">Selamat Datang</h2>
+    <p class="sub" id="auth-sub">Masuk sebagai admin atau anggota perpustakaan.</p>
+    <div class="tabs"><button id="tab-login" class="on" type="button">Masuk</button><button id="tab-reg" type="button">Daftar Akun</button></div>
+    <div id="auth-alert"></div>
+    <form id="login-form">
+      <div class="field"><label>Username (admin) / NIS (anggota)</label><input id="login-user" class="control" placeholder="adminperpus atau NIS Anda" required autocomplete="username"></div>
+      <div class="field"><label>Password</label><div class="passw"><input id="login-pass" type="password" class="control" placeholder="••••••••" required autocomplete="current-password"><button type="button" data-eye="login-pass">Lihat</button></div></div>
+      <button class="btn btn-p btn-b" style="padding:12px">Masuk</button>
+    </form>
+    <form id="reg-form" class="hidden">
+      <div class="field"><label>Nama Lengkap</label><input id="reg-name" class="control" required></div>
+      <div class="row2">
+        <div class="field"><label>NIS</label><input id="reg-nis" class="control" inputmode="numeric" required></div>
+        <div class="field"><label>Kelas Jurusan</label><input id="reg-class" class="control" placeholder="X RPL 3" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Password</label><div class="passw"><input id="reg-pass" type="password" class="control" minlength="6" required autocomplete="new-password"><button type="button" data-eye="reg-pass">Lihat</button></div></div>
+        <div class="field"><label>Ulangi Password</label><input id="reg-pass2" type="password" class="control" minlength="6" required autocomplete="new-password"></div>
+      </div>
+      <p class="muted" style="font-size:.78rem;margin-bottom:12px">Gunakan NIS sebagai username untuk masuk. Akun baru terdaftar sebagai <b>Anggota</b>.</p>
+      <button class="btn btn-p btn-b" style="padding:12px">Daftar Akun</button>
+    </form>
+    <div class="copy-note">© 2026 Perpustakaan SMK Pratama Mulya Karawang</div>
+  </div></div>
+</section>
+
+<!-- ============ APLIKASI ============ -->
+<div id="main-app" class="shell hidden">
+  <aside id="side" class="side">
+    <div class="side-top"><img src="logo smk pmk.png" alt="" onerror="this.style.display='none'"><div><b>Perpustakaan</b><small>SMK Pratama Mulya</small></div></div>
+    <nav class="menu" id="menu"></nav>
+    <div class="side-bot">
+      <div class="who"><div class="av" id="who-av">A</div><div><b id="who-name">-</b><small id="who-role">-</small></div></div>
+      <button id="logout-btn" class="btn">Keluar</button>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="top">
+      <div style="display:flex;align-items:flex-start"><button id="burger" class="burger">☰</button>
+        <div><h1 id="page-title">Dashboard</h1><div id="page-crumb" class="crumb"></div></div></div>
+      <div id="clock" class="crumb" style="font-weight:600"></div>
+    </header>
+    <main class="body">
+
+      <!-- DASHBOARD ADMIN -->
+      <section id="page-dashboard" class="pg hidden">
+        <div class="stats">
+          <div class="stat"><div class="l">Judul Buku</div><div class="v" id="st-titles">0</div></div>
+          <div class="stat"><div class="l">Total Stok</div><div class="v" id="st-stock">0</div></div>
+          <div class="stat"><div class="l">Anggota</div><div class="v" id="st-members">0</div></div>
+          <div class="stat"><div class="l">Sedang Dipinjam</div><div class="v" id="st-active">0</div></div>
+          <div class="stat"><div class="l">Terlambat</div><div class="v" id="st-late">0</div></div>
+          <div class="stat"><div class="l">Kunjungan Hari Ini</div><div class="v" id="st-visits">0</div></div>
+        </div>
+
+        <!-- PENGHARGAAN PENGUNJUNG PALING RAJIN (KHUSUS ADMIN) -->
+        <div class="panel admin-only" id="award-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div class="ptitle" style="margin:0">Penghargaan Pengunjung Paling Rajin</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <select id="award-period" class="control" style="width:auto;padding:7px 11px;font-size:.82rem">
+                <option value="all">Semua Waktu</option>
+                <option value="month">Bulan Ini</option>
+              </select>
+              <button id="btn-open-cert" class="btn btn-g btn-sm">Unduh / Pratinjau Sertifikat PDF</button>
+            </div>
+          </div>
+          <div class="award-box" id="award-content"></div>
+        </div>
+
+        <div class="two-eq">
+          <div class="panel"><div class="ptitle">Kunjungan 7 Hari Terakhir</div><canvas id="chVisit" height="170"></canvas></div>
+          <div class="panel"><div class="ptitle">Peminjaman 7 Hari Terakhir</div><canvas id="chLoan" height="170"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="ptitle">Peminjaman Berjalan</div>
+          <div class="tbox"><table><thead><tr><th>Peminjam</th><th>Buku &amp; Seri</th><th>Pinjam</th><th>Kembali</th><th>Status</th><th>Denda</th></tr></thead><tbody id="dash-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- BERANDA ANGGOTA -->
+      <section id="page-beranda" class="pg hidden">
+        <div class="stats">
+          <div class="stat"><div class="l">Sedang Dipinjam</div><div class="v" id="me-active">0</div></div>
+          <div class="stat"><div class="l">Terlambat</div><div class="v" id="me-late">0</div></div>
+          <div class="stat"><div class="l">Denda Berjalan</div><div class="v" id="me-fine" style="font-size:1.35rem">Rp 0</div></div>
+          <div class="stat"><div class="l">Total Riwayat</div><div class="v" id="me-total">0</div></div>
+        </div>
+        <div class="panel"><div class="ptitle">Pinjaman Saya yang Aktif</div>
+          <div class="tbox"><table><thead><tr><th>Buku</th><th>No. Seri</th><th>Pinjam</th><th>Jatuh Tempo</th><th>Status</th><th>Denda</th></tr></thead><tbody id="me-active-body"></tbody></table></div></div>
+      </section>
+
+      <!-- SIRKULASI ADMIN -->
+      <section id="page-sirkulasi" class="pg hidden">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+            <div class="ptitle" style="margin:0">Impor Anggota (NAMA, NIS, KELAS JURUSAN)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-w btn-sm" data-act="tpl">Unduh Template</button>
+              <label class="btn btn-p btn-sm" style="margin:0">Unggah File<input type="file" data-act="upl" accept=".xlsx,.xls,.csv,.ods,.txt" class="hidden"></label></div>
+          </div>
+          <div class="imp-fb"></div>
+          <p class="muted" style="font-size:.82rem">Mendukung .xlsx, .xls, .csv. Anggota hasil impor dapat mendaftar akun dengan NIS masing-masing.</p>
+        </div>
+        <div class="two">
+          <div class="panel"><div class="ptitle">Peminjaman Cepat (Maks. 14 Hari)</div><div id="loan-fb"></div>
+            <form id="loan-form">
+              <div class="field ac"><label>Cari Anggota (NIS / Nama)</label><input id="loan-search" class="control" autocomplete="off" required><div id="loan-ac" class="acm hidden"></div></div>
+              <div class="row2"><div class="field"><label>NIS</label><input id="loan-nis" class="control" readonly required></div><div class="field"><label>Kelas Jurusan</label><input id="loan-class" class="control" readonly required></div></div>
+              <div class="field"><label>Judul Buku</label><select id="loan-book" class="control" required></select></div>
+              <div class="row2"><div class="field"><label>Nomor Seri</label><input id="loan-serial" class="control" placeholder="Otomatis bila kosong"></div><div class="field"><label>Penerbit</label><input id="loan-pub" class="control" readonly></div></div>
+              <div class="row2"><div class="field"><label>Tgl Pinjam</label><input id="loan-start" type="date" class="control" required></div><div class="field"><label>Durasi (1-14 hari)</label><input id="loan-days" type="number" min="1" max="14" value="7" class="control" required></div></div>
+              <div class="field"><label>Tgl Kembali</label><input id="loan-due" type="date" class="control" readonly></div>
+              <button class="btn btn-p btn-b">Catat Peminjaman</button>
+            </form></div>
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div class="ptitle" style="margin:0">Transaksi &amp; Denda (Rp 1.000/hari)</div>
+              <div style="display:flex;gap:8px"><input id="trx-q" class="control" style="width:170px;padding:7px 10px;font-size:.82rem" placeholder="Cari..."><select id="trx-st" class="control" style="width:auto;padding:7px 10px;font-size:.82rem"><option value="all">Semua</option><option value="aktif">Aktif</option><option value="selesai">Selesai</option></select></div></div>
+            <div class="tbox"><table><thead><tr><th>Peminjam</th><th>Buku</th><th>Seri</th><th>Pinjam</th><th>Kembali</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="trx-body"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PINJAM (ANGGOTA) -->
+      <section id="page-pinjam" class="pg hidden">
+        <div class="two">
+          <div class="panel"><div class="ptitle">Pinjam Buku</div><div id="me-loan-fb"></div>
+            <form id="me-loan-form">
+              <div class="field"><label>Peminjam</label><input id="me-loan-who" class="control" readonly></div>
+              <div class="field"><label>Judul Buku</label><select id="me-loan-book" class="control" required></select></div>
+              <div class="row2"><div class="field"><label>Penerbit</label><input id="me-loan-pub" class="control" readonly></div><div class="field"><label>Durasi (1-14 hari)</label><input id="me-loan-days" type="number" min="1" max="14" value="7" class="control" required></div></div>
+              <div class="field"><label>Perkiraan Tgl Kembali</label><input id="me-loan-due" class="control" readonly></div>
+              <p class="muted" style="font-size:.78rem;margin-bottom:12px">Maksimal 3 pinjaman aktif. Denda keterlambatan Rp 1.000 per hari. Ambil buku di meja petugas.</p>
+              <button class="btn btn-p btn-b">Ajukan Peminjaman</button>
+            </form></div>
+          <div class="panel"><div class="ptitle">Pinjaman Aktif Saya</div><div class="tbox"><table><thead><tr><th>Buku</th><th>Jatuh Tempo</th><th>Status</th><th>Denda</th></tr></thead><tbody id="me-pinjam-body"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <!-- RIWAYAT (ANGGOTA) -->
+      <section id="page-riwayat" class="pg hidden">
+        <div class="panel"><div class="ptitle">Riwayat Peminjaman Saya</div>
+          <div class="tbox"><table><thead><tr><th>Buku</th><th>No. Seri</th><th>Pinjam</th><th>Jatuh Tempo</th><th>Dikembalikan</th><th>Status</th><th>Denda</th></tr></thead><tbody id="riwayat-body"></tbody></table></div></div>
+      </section>
+
+      <!-- KATALOG -->
+      <section id="page-katalog" class="pg hidden">
+        <div id="cat-loan-fb"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+          <input id="cat-q" class="control" style="max-width:300px" placeholder="Cari judul, kategori, penulis...">
+          <button id="add-book-toggle" class="btn btn-p admin-only">+ Tambah Buku</button>
+        </div>
+        <div id="add-book-panel" class="panel hidden admin-only"><div class="ptitle">Tambah / Perbarui Buku</div><div id="book-fb"></div>
+          <form id="book-form">
+            <div class="row2"><div class="field"><label>Kode / Seri</label><input id="bk-code" class="control" placeholder="FIK-01-001" required></div><div class="field"><label>Kategori</label><input id="bk-cat" class="control" required></div></div>
+            <div class="row2"><div class="field"><label>Judul</label><input id="bk-title" class="control" required></div><div class="field"><label>Penulis</label><input id="bk-author" class="control" required></div></div>
+            <div class="row2"><div class="field"><label>Penerbit</label><input id="bk-pub" class="control" required></div><div class="field"><label>Tahun</label><input id="bk-year" type="number" value="2025" class="control" required></div></div>
+            <div class="row2"><div class="field"><label>Stok</label><input id="bk-stock" type="number" min="0" value="10" class="control" required></div>
+              <div class="field"><label>Warna Sampul</label><select id="bk-preset" class="control"><option value="a1">Hijau Tua</option><option value="a2">Tosca</option><option value="a3">Zaitun</option><option value="a4">Emas Cokelat</option></select></div></div>
+            <div class="field"><label>Gambar Sampul (opsional)</label><input id="bk-cover" type="file" accept="image/*" class="control"></div>
+            <button class="btn btn-p">Simpan Buku</button>
+          </form></div>
+        <div id="cat-grid" class="cgrid"></div>
+      </section>
+
+      <!-- KUNJUNGAN -->
+      <section id="page-kunjungan" class="pg hidden">
+        <div class="two">
+          <div class="panel"><div class="ptitle">Input Kunjungan</div><div id="vis-fb"></div>
+            <form id="vis-form">
+              <div class="field ac"><label>Nama Pengunjung</label><input id="vis-name" class="control" autocomplete="off" required><div id="vis-ac" class="acm hidden"></div></div>
+              <div class="row2"><div class="field"><label>NIS</label><input id="vis-nis" class="control" required></div><div class="field"><label>Tipe</label><select id="vis-type" class="control"><option>Siswa</option><option>Guru</option><option>Tendik</option></select></div></div>
+              <div class="row2"><div class="field"><label>Kelas Jurusan</label><input id="vis-class" class="control" required></div><div class="field"><label>Keperluan</label><select id="vis-purpose" class="control"><option>Membaca</option><option>Meminjam Buku</option><option>Belajar / Tugas</option></select></div></div>
+              <button class="btn btn-p btn-b">Catat Kunjungan</button>
+            </form></div>
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div class="ptitle" style="margin:0">Data Kunjungan</div>
+              <div style="display:flex;gap:8px"><button id="vis-pdf" class="btn btn-r btn-sm">PDF</button><button id="vis-xls" class="btn btn-p btn-sm">Excel</button></div></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="vis-from" type="date" class="control" style="width:auto;padding:7px 10px"><span class="muted">s/d</span><input id="vis-to" type="date" class="control" style="width:auto;padding:7px 10px"><span id="vis-count" class="pill p-g">0</span></div>
+            <div class="tbox"><table><thead><tr><th>No</th><th>Pengunjung</th><th>Tipe</th><th>Keperluan</th><th>Tanggal</th><th>Jam</th><th>Aksi</th></tr></thead><tbody id="vis-body"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KARTU / ANGGOTA -->
+      <section id="page-anggota" class="pg hidden">
+        <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div><div class="ptitle" style="margin:0">Impor Data Siswa via Excel</div><div class="muted" style="font-size:.8rem">Template: NAMA, NIS, KELAS JURUSAN</div></div>
+          <div style="display:flex;gap:8px"><button class="btn btn-w btn-sm" data-act="tpl">Unduh Template</button><label class="btn btn-p btn-sm" style="margin:0">Unggah Excel<input type="file" data-act="upl" accept=".xlsx,.xls,.csv,.ods,.txt" class="hidden"></label></div></div>
+          <div class="imp-fb" style="margin-top:10px"></div></div>
+        <div class="two">
+          <div class="panel"><div class="ptitle">Pendaftaran Anggota &amp; Foto</div><div id="mem-fb"></div>
+            <form id="mem-form">
+              <div class="field"><label>Foto Profil</label><input id="mem-photo" type="file" accept="image/*" class="control"></div>
+              <div class="field"><label>Nama Lengkap</label><input id="mem-name" class="control" required></div>
+              <div class="row2"><div class="field"><label>NIS</label><input id="mem-nis" class="control" required></div><div class="field"><label>Kelas Jurusan</label><input id="mem-class" class="control" required></div></div>
+              <div class="row2"><div class="field"><label>Tipe</label><select id="mem-type" class="control"><option>Siswa</option><option>Guru</option></select></div><div class="field"><label>Masa Berlaku</label><input id="mem-valid" class="control" value="Berlaku selama menjadi siswa/guru"></div></div>
+              <button class="btn btn-p btn-b">Simpan &amp; Buat Kartu</button>
+            </form></div>
+          <div class="panel"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div class="ptitle" style="margin:0">Daftar Anggota (<span id="mem-count">0</span>)</div><input id="mem-q" class="control" style="width:190px;padding:7px 10px;font-size:.82rem" placeholder="Cari nama / NIS..."></div><div id="mem-list"></div></div>
+        </div>
+      </section>
+
+      <section id="page-kartu" class="pg hidden">
+        <div class="two-eq">
+          <div class="panel"><div class="ptitle">Kartu Keanggotaan Saya</div><div id="my-card"></div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+              <button class="btn btn-w btn-sm" data-card="png">Unduh PNG</button><button class="btn btn-r btn-sm" data-card="pdf">Unduh PDF</button><button class="btn btn-p btn-sm" data-card="print">Cetak</button></div></div>
+          <div class="panel"><div class="ptitle">Foto Profil</div><div id="my-fb"></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:12px">Unggah foto agar tampil di kartu dan halaman verifikasi QR.</p>
+            <input id="my-photo" type="file" accept="image/*" class="control"></div>
+        </div>
+      </section>
+
+      <!-- LAPORAN -->
+      <section id="page-laporan" class="pg hidden">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px"><div><div class="ptitle" style="margin:0">Rekap &amp; Laporan</div><div class="muted" style="font-size:.8rem">Ekspor laporan data bersih dalam format PDF dan Excel.</div></div>
+            <div style="display:flex;gap:8px"><button id="rep-pdf" class="btn btn-r btn-sm">Unduh PDF</button><button id="rep-xls" class="btn btn-p btn-sm">Unduh Excel</button></div></div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <select id="rep-kind" class="control" style="width:auto;padding:7px 10px"><option value="sirkulasi">Sirkulasi &amp; Denda</option><option value="kunjungan">Kunjungan</option><option value="katalog">Katalog Buku</option><option value="anggota">Anggota</option></select>
+            <input id="rep-from" type="date" class="control" style="width:auto;padding:7px 10px"><span class="muted">s/d</span><input id="rep-to" type="date" class="control" style="width:auto;padding:7px 10px"><span id="rep-count" class="pill p-g">0</span></div>
+          <div class="tbox" id="rep-wrap"></div>
+        </div>
+      </section>
+
+      <!-- AKUN (ADMIN) -->
+      <section id="page-akun" class="pg hidden">
+        <div class="panel"><div class="ptitle">Akun Anggota Terdaftar (<span id="acc-count">0</span>)</div>
+          <div class="tbox"><table><thead><tr><th>Nama</th><th>NIS / Username</th><th>Kelas</th><th>Terdaftar</th><th>Aksi</th></tr></thead><tbody id="acc-body"></tbody></table></div></div>
+      </section>
+
+      <!-- ASISTEN -->
+      <section id="page-asisten" class="pg hidden">
+        <div class="panel"><div class="ptitle">Asisten Operasional</div>
+          <p class="muted" style="font-size:.86rem;margin-bottom:12px">Ketik kata kunci: <i>denda</i>, <i>terlambat</i>, <i>stok</i>, <i>anggota</i>, atau <i>kunjungan</i> untuk ringkasan cepat.</p>
+          <div style="display:flex;gap:8px;margin-bottom:12px"><input id="ai-q" class="control" placeholder="Contoh: berapa total denda?"><button id="ai-go" class="btn btn-p">Tanya</button></div>
+          <div id="ai-out" class="note note-o">Halo! Saya siap membantu ringkasan perpustakaan.</div></div>
+      </section>
+    </main>
+    <footer class="foot"><div><b>PERPUSTAKAAN SMK PRATAMA MULYA KARAWANG</b> • Jl. Gono Tirtowijoyo, Desa Kutapohaci, Kec. Ciampel, Kab. Karawang</div><div>Kepala Perpustakaan: <b>Abdul Harun, S.Pd</b></div></footer>
+  </div>
+</div>
+
+<!-- MODAL KARTU -->
+<div id="card-modal" class="modal hidden"><div class="modal-c">
+  <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:1.05rem;font-weight:700">Kartu Anggota Digital</b><button id="card-close" class="btn btn-w btn-sm">✕</button></div>
+  <div id="modal-card"></div>
+  <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">
+    <button class="btn btn-w btn-sm" data-card="png">PNG</button><button class="btn btn-r btn-sm" data-card="pdf">PDF</button><button class="btn btn-p btn-sm" data-card="print">Cetak</button></div>
+</div></div>
+
+<!-- MODAL PINJAM CEPAT DARI KATALOG (ANGGOTA) -->
+<div id="cat-loan-modal" class="modal hidden"><div class="modal-c" style="max-width:460px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <b style="font-size:1.05rem;font-weight:700">Pinjam Buku</b>
+    <button id="cat-loan-close" class="btn btn-w btn-sm">✕</button>
+  </div>
+  <div id="cat-modal-fb"></div>
+  <form id="cat-modal-form">
+    <input type="hidden" id="cm-code">
+    <div class="field"><label>Judul Buku</label><input id="cm-title" class="control" readonly></div>
+    <div class="row2">
+      <div class="field"><label>Penerbit</label><input id="cm-pub" class="control" readonly></div>
+      <div class="field"><label>Stok Tersedia</label><input id="cm-stock" class="control" readonly></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Durasi Pinjam (1–14 hari)</label><input id="cm-days" type="number" min="1" max="14" value="7" class="control" required></div>
+      <div class="field"><label>Perkiraan Tgl Kembali</label><input id="cm-due" class="control" readonly></div>
+    </div>
+    <p class="muted" style="font-size:.78rem;margin-bottom:14px">Maksimal 3 pinjaman aktif. Keterlambatan dikenakan denda Rp 1.000/hari.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" id="cat-loan-cancel" class="btn btn-w">Batal</button>
+      <button type="submit" class="btn btn-p">Konfirmasi Pinjam</button>
+    </div>
+  </form>
+</div></div>
+
+<!-- MODAL SERTIFIKAT PENGUNJUNG TERRAJIN (KHUSUS ADMIN) -->
+<div id="cert-modal" class="modal hidden"><div class="modal-c" style="max-width:980px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+    <div>
+      <b style="font-size:1.08rem;font-weight:800">Sertifikat Penghargaan Pengunjung Paling Rajin</b>
+      <div class="muted" style="font-size:.78rem">Khusus Admin • Diunduh langsung sebagai dokumen PDF formal</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <select id="cert-recipient-sel" class="control" style="width:auto;padding:7px 10px;font-size:.82rem"></select>
+      <button id="btn-download-cert-pdf" class="btn btn-g btn-sm">Unduh Sertifikat PDF</button>
+      <button id="cert-close" class="btn btn-w btn-sm">✕</button>
+    </div>
+  </div>
+  <div id="cert-fb"></div>
+  <div class="cert-stage">
+    <div id="certificate-node" class="certificate"></div>
+  </div>
+</div></div>
+
+<script>
+/* ================= KONFIGURASI ================= */
+const DB_KEY = "pmk_perpus_v2", OLD_KEY = "pmk_perpus_video_v1", SES_KEY = "pmk_perpus_session";
+const SALT = "pmk-perpus-v2:";
+const ADMIN_USER = "adminperpus";
+const ADMIN_HASH = "c9f391eafbcb957bf0be32473452a093fd20f17810269991bd99838fa9f1aa23";
+const FINE = 1000, MAX_DAYS = 14, MAX_ACTIVE = 3;
+const KEPSEK_NAME = "Dwi Yuni Nugrahayu, S.Pd., M.M.";
+const KA_PERPUS_NAME = "Abdul Harun, S.Pd.";
+const SCHOOL_NAME = "SMK PRATAMA MULYA KARAWANG";
+const SCHOOL_ADDR = "Jl. Gono Tirtowijoyo, Desa Kutapohaci, Kec. Ciampel, Kab. Karawang, Jawa Barat 41363";
+const $ = (id) => document.getElementById(id);
+
+/* SHA-256 murni JS */
+const K256 = [], H256 = [];
+(function () {
+  let n = 2, c = 0;
+  while (c < 64) {
+    let p = true;
+    for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; }
+    if (p) {
+      if (c < 8) H256[c] = (Math.pow(n, .5) % 1 * 4294967296) | 0;
+      K256[c] = (Math.pow(n, 1 / 3) % 1 * 4294967296) | 0;
+      c++;
+    }
+    n++;
+  }
+})();
+function sha256(msg) {
+  const b = new TextEncoder().encode(msg), l = b.length, n = ((l + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(n); buf.set(b); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer); dv.setUint32(n - 4, (l * 8) >>> 0); dv.setUint32(n - 8, Math.floor(l * 8 / 4294967296));
+  const h = H256.slice(), w = new Array(64), rr = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let [a, b2, c, d, e, f, g, hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25), ch = (e & f) ^ (~e & g), t1 = (hh + S1 + ch + K256[i] + w[i]) | 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22), mj = (a & b2) ^ (a & c) ^ (b2 & c), t2 = (S0 + mj) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b2; b2 = a; a = (t1 + t2) | 0;
+    }
+    [a, b2, c, d, e, f, g, hh].forEach((v, i) => (h[i] = (h[i] + v) | 0));
+  }
+  return h.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+}
+const passHash = (user, pass) => sha256(SALT + user + ":" + pass);
+
+/* ================= UTILITAS ================= */
+const pad = (n) => String(n).padStart(2, "0");
+const toIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const isoToday = () => toIso(new Date());
+const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + Number(n)); return toIso(d); };
+const daysLate = (due, ret) => { const r = new Date((ret || isoToday()) + "T00:00:00"), d = new Date(due + "T00:00:00"); const x = Math.floor((r - d) / 864e5); return x > 0 ? x : 0; };
+const rupiah = (v) => "Rp " + Number(v || 0).toLocaleString("id-ID");
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const initials = (n) => String(n || "?").split(" ").slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
+const flash = (el, type, html) => { if (el) el.innerHTML = `<div class="note note-${type}">${html}</div>`; };
+const todayLongId = () => new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+function readImage(file, max = 360) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = rej;
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = rej;
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ================= DATA ================= */
+function seed() {
+  const t = isoToday(), od = addDays(t, -2);
+  return {
+    members: [
+      { nis: "2026001", nama: "Dewi Lestari", kelasJurusan: "XI TKJ 1", tipe: "Siswa", valid: "Berlaku selama menjadi siswa/guru", photo: "" },
+      { nis: "2026002", nama: "Muhammad Rizky Pratama", kelasJurusan: "X RPL 3", tipe: "Siswa", valid: "Berlaku selama menjadi siswa/guru", photo: "" },
+      { nis: "2026003", nama: "Annisa Rahmawati", kelasJurusan: "XII TSM 1", tipe: "Siswa", valid: "Berlaku selama menjadi siswa/guru", photo: "" }
+    ],
+    books: [
+      { code: "EKO-01-001", title: "Kewirausahaan untuk SMK", author: "Mardiyatmo", publisher: "Yudhistira", year: 2024, category: "Ekonomi", stock: 9, preset: "a3", cover: "" },
+      { code: "SAI-01-002", title: "Matematika Terapan SMK", author: "Kasmina", publisher: "Erlangga", year: 2024, category: "Sains", stock: 15, preset: "a2", cover: "" },
+      { code: "FIK-01-003", title: "Laskar Pelangi", author: "Andrea Hirata", publisher: "Bentang Pustaka", year: 2022, category: "Fiksi", stock: 10, preset: "a1", cover: "" },
+      { code: "BHS-01-004", title: "Bahasa Indonesia Kelas XI", author: "Tim Kemendikbud", publisher: "Erlangga", year: 2025, category: "Bahasa Indonesia", stock: 20, preset: "a4", cover: "" }
+    ],
+    loans: [{ id: "TRX-1", nis: "2026001", nama: "Dewi Lestari", kelasJurusan: "XI TKJ 1", bookCode: "FIK-01-003", bookTitle: "Laskar Pelangi", serial: "FIK-01-6683", publisher: "Bentang Pustaka", borrowDate: addDays(od, -7), dueDate: od, returnedDate: null, savedFine: 0 }],
+    visits: [
+      { id: "V-1", date: t, time: "07:45", nis: "2026001", nama: "Dewi Lestari", kelasJurusan: "XI TKJ 1", type: "Siswa", purpose: "Membaca" },
+      { id: "V-2", date: t, time: "08:20", nis: "2026002", nama: "Muhammad Rizky Pratama", kelasJurusan: "X RPL 3", type: "Siswa", purpose: "Belajar / Tugas" }
+    ],
+    accounts: []
+  };
+}
+function loadDb() {
+  try {
+    let raw = localStorage.getItem(DB_KEY);
+    if (raw) return { ...seed(), ...JSON.parse(raw) };
+    const old = localStorage.getItem(OLD_KEY);
+    if (old) { const o = JSON.parse(old); delete o.auth; return { ...seed(), ...o, accounts: [] }; }
+  } catch (e) {}
+  return seed();
+}
+let db = loadDb();
+const saveDb = () => { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.warn("Storage penuh"); } };
+const fineOf = (l) => (l.returnedDate ? Number(l.savedFine || 0) : daysLate(l.dueDate) * FINE);
+const memberOf = (nis) => db.members.find((m) => m.nis === nis);
+
+/* ================= SESI ================= */
+let ses = null;
+try { ses = JSON.parse(localStorage.getItem(SES_KEY) || "null"); } catch (e) {}
+const isAdmin = () => ses && ses.role === "admin";
+const setSes = (s) => { ses = s; if (s) localStorage.setItem(SES_KEY, JSON.stringify(s)); else localStorage.removeItem(SES_KEY); };
+
+/* ================= QR & KARTU ================= */
+function verifyUrl(m) {
+  const p = { n: m.nis, nm: m.nama, k: m.kelasJurusan, t: m.tipe || "Siswa", v: m.valid || "" };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return location.href.split("#")[0] + "#verifikasi=" + b64;
+}
+function qrDataUrl(text) {
+  if (typeof qrcode === "undefined") return "";
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  return q.createDataURL(5, 0);
+}
+function cardHTML(m) {
+  const ph = m.photo ? `<img src="${m.photo}" alt="">` : esc(initials(m.nama));
+  return `<div class="idwrap"><div class="idcard">
+    <div class="id-head"><img src="logo smk pmk.png" alt="" onerror="this.style.display='none'"><div><b>PERPUSTAKAAN SMK PRATAMA MULYA</b><small>Kartu Anggota Perpustakaan</small></div></div>
+    <div class="id-main">
+      <div class="id-photo">${ph}</div>
+      <div class="id-info"><div class="nm">${esc(m.nama)}</div>
+        <dl><dt>NIS</dt><dd>${esc(m.nis)}</dd><dt>Kelas</dt><dd>${esc(m.kelasJurusan)}</dd><dt>Status</dt><dd>Anggota ${esc(m.tipe || "Siswa")}</dd></dl></div>
+      <div class="id-qr">${(() => { const u = qrDataUrl(verifyUrl(m)); return u ? `<img class="qrimg" src="${u}" alt="QR">` : `<div class="qrimg" style="display:flex;align-items:center;justify-content:center;font-size:.6rem;text-align:center;color:#555">QR memerlukan koneksi internet</div>`; })()}<small>SCAN VERIFIKASI</small></div>
+    </div>
+    <div class="id-foot"><span>No. <b>PMK-${esc(m.nis)}</b></span><span style="text-align:right">Kepala Perpustakaan<br><b>${esc(KA_PERPUS_NAME)}</b></span></div>
+  </div></div>`;
+}
+
+/* ================= HALAMAN VERIFIKASI (QR) ================= */
+function parseVerify() {
+  const h = location.hash;
+  if (!h.startsWith("#verifikasi=")) return null;
+  try {
+    let s = h.slice(12).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+    return JSON.parse(decodeURIComponent(escape(atob(s))));
+  } catch (e) { return { error: true }; }
+}
+function renderVerify(p) {
+  const head = `<div class="vtop"><img src="logo smk pmk.png" alt="" onerror="this.style.display='none'"><div><b>Perpustakaan SMK Pratama Mulya Karawang</b><small>Verifikasi Keanggotaan</small></div></div>`;
+  if (p.error || !p.n) {
+    $("verify-card").innerHTML = head + `<div class="vbody"><h2>QR Tidak Valid</h2><p class="muted">Data pada QR tidak dapat dibaca.</p></div>`;
+    return;
+  }
+  const local = memberOf(p.n);
+  const m = local || { nis: p.n, nama: p.nm, kelasJurusan: p.k, tipe: p.t, valid: p.v, photo: "" };
+  const ok = !!local;
+  const acc = db.accounts.some((a) => a.nis === m.nis);
+  const loans = db.loans.filter((l) => l.nis === m.nis && !l.returnedDate).length;
+  $("verify-card").innerHTML = head + `<div class="vbody">
+    <div class="vphoto">${m.photo ? `<img src="${m.photo}" alt="">` : esc(initials(m.nama))}</div>
+    <span class="pill ${ok ? "p-g" : "p-b"}">${ok ? "✓ Anggota Terverifikasi" : "Data dibaca dari QR"}</span>
+    <h2 style="margin-top:10px">${esc(m.nama)}</h2>
+    <div class="vlist">
+      <div><span>No. Anggota</span><b>PMK-${esc(m.nis)}</b></div>
+      <div><span>NIS</span><b>${esc(m.nis)}</b></div>
+      <div><span>Kelas / Jurusan</span><b>${esc(m.kelasJurusan)}</b></div>
+      <div><span>Tipe Anggota</span><b>${esc(m.tipe || "Siswa")}</b></div>
+      <div><span>Masa Berlaku</span><b>${esc(m.valid || "-")}</b></div>
+      ${ok ? `<div><span>Akun Digital</span><b>${acc ? "Aktif" : "Belum terdaftar"}</b></div><div><span>Pinjaman Aktif</span><b>${loans} buku</b></div>` : ""}
+    </div></div>
+    <div class="vfoot">${ok ? "Dicocokkan dengan database perpustakaan." : "Foto & status pinjaman hanya tampil di perangkat perpustakaan."}<br>${esc(SCHOOL_ADDR)}</div>`;
+}
+
+/* ================= LOGIN & DAFTAR ================= */
+function showAuthTab(reg) {
+  $("tab-login").classList.toggle("on", !reg); $("tab-reg").classList.toggle("on", reg);
+  $("login-form").classList.toggle("hidden", reg); $("reg-form").classList.toggle("hidden", !reg);
+  $("auth-title").textContent = reg ? "Buat Akun Anggota" : "Selamat Datang";
+  $("auth-sub").textContent = reg ? "Daftarkan akun untuk meminjam buku dan memiliki kartu digital." : "Masuk sebagai admin atau anggota perpustakaan.";
+  $("auth-alert").innerHTML = "";
+}
+$("tab-login").onclick = () => showAuthTab(false);
+$("tab-reg").onclick = () => showAuthTab(true);
+document.querySelectorAll("[data-eye]").forEach((b) => b.addEventListener("click", () => {
+  const i = $(b.dataset.eye); const h = i.type === "password"; i.type = h ? "text" : "password"; b.textContent = h ? "Sembunyi" : "Lihat";
+}));
+
+$("login-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const u = $("login-user").value.trim(), p = $("login-pass").value, al = $("auth-alert");
+  if (u.toLowerCase() === ADMIN_USER) {
+    if (passHash(ADMIN_USER, p) === ADMIN_HASH) { setSes({ role: "admin", name: "Administrator" }); openApp(); return; }
+  } else {
+    const acc = db.accounts.find((a) => a.nis === u);
+    if (acc && acc.hash === passHash(u, p)) { setSes({ role: "anggota", nis: u }); openApp(); return; }
+  }
+  flash(al, "e", "Username/NIS atau password salah.");
+});
+
+$("reg-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nama = $("reg-name").value.trim(), nis = $("reg-nis").value.trim(), kls = $("reg-class").value.trim();
+  const p1 = $("reg-pass").value, p2 = $("reg-pass2").value, al = $("auth-alert");
+  if (nis.toLowerCase() === ADMIN_USER) return flash(al, "e", "NIS tidak valid.");
+  if (p1.length < 6) return flash(al, "e", "Password minimal 6 karakter.");
+  if (p1 !== p2) return flash(al, "e", "Konfirmasi password tidak sama.");
+  if (db.accounts.some((a) => a.nis === nis)) return flash(al, "e", "NIS ini sudah memiliki akun. Silakan masuk.");
+  const ex = memberOf(nis);
+  if (ex && ex.nama.trim().toLowerCase() !== nama.toLowerCase()) return flash(al, "e", "Nama tidak sesuai dengan data anggota untuk NIS tersebut. Hubungi petugas perpustakaan.");
+  if (!ex) db.members.push({ nis, nama, kelasJurusan: kls, tipe: "Siswa", valid: "Berlaku selama menjadi siswa/guru", photo: "" });
+  db.accounts.push({ nis, hash: passHash(nis, p1), createdAt: isoToday() });
+  saveDb();
+  $("reg-form").reset(); showAuthTab(false);
+  $("login-user").value = nis;
+  flash($("auth-alert"), "o", "Akun berhasil dibuat. Silakan masuk dengan NIS dan password Anda.");
+});
+
+$("logout-btn").onclick = () => {
+  setSes(null);
+  $("cert-modal").classList.add("hidden");
+  $("cat-loan-modal").classList.add("hidden");
+  $("card-modal").classList.add("hidden");
+  $("main-app").classList.add("hidden");
+  $("login-screen").classList.remove("hidden");
+  $("login-form").reset();
+};
+
+/* ================= NAVIGASI ================= */
+const MENUS = {
+  admin: [
+    ["dashboard", "▦", "Dashboard"],
+    ["sirkulasi", "⇄", "Sirkulasi"],
+    ["katalog", "▤", "Katalog Buku"],
+    ["kunjungan", "◔", "Data Kunjungan"],
+    ["anggota", "☺", "Anggota & Kartu"],
+    ["laporan", "▧", "Rekap & Laporan"],
+    ["akun", "⚿", "Akun Anggota"],
+    ["asisten", "✦", "Asisten"]
+  ],
+  anggota: [
+    ["beranda", "⌂", "Beranda"],
+    ["pinjam", "⇄", "Pinjam Buku"],
+    ["katalog", "▤", "Katalog Buku"],
+    ["kartu", "☺", "Kartu Anggota"],
+    ["riwayat", "↺", "Riwayat Pinjam"]
+  ]
+};
+const TITLES = {
+  dashboard: "Dashboard", sirkulasi: "Modul Sirkulasi", katalog: "Katalog Buku", kunjungan: "Data Kunjungan",
+  anggota: "Anggota & Kartu", laporan: "Rekap & Laporan", akun: "Akun Anggota", asisten: "Asisten Operasional",
+  beranda: "Beranda", pinjam: "Pinjam Buku", kartu: "Kartu Anggota", riwayat: "Riwayat Pinjam"
+};
+let curPage = "";
+function buildMenu() {
+  const role = isAdmin() ? "admin" : "anggota";
+  $("menu").innerHTML = `<div class="menu-label">${role === "admin" ? "Administrasi" : "Menu Anggota"}</div>` +
+    MENUS[role].map(([k, ic, t]) => `<button class="mi" data-p="${k}"><span style="width:18px;text-align:center">${ic}</span>${t}</button>`).join("");
+  $("menu").querySelectorAll(".mi").forEach((b) => b.addEventListener("click", () => go(b.dataset.p)));
+}
+function go(p) {
+  if (!isAdmin() && p === "dashboard") p = "beranda";
+  curPage = p;
+  document.querySelectorAll(".mi").forEach((b) => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll(".pg").forEach((s) => s.classList.toggle("hidden", s.id !== "page-" + p));
+  $("page-title").textContent = TITLES[p];
+  $("page-crumb").textContent = `Perpustakaan SMK Pratama Mulya Karawang • ${SCHOOL_ADDR}`;
+  $("side").classList.remove("open");
+  renderAll();
+}
+$("burger").onclick = () => $("side").classList.toggle("open");
+
+function openApp() {
+  $("login-screen").classList.add("hidden"); $("main-app").classList.remove("hidden");
+  const m = isAdmin() ? null : memberOf(ses.nis);
+  if (!isAdmin() && !m) { setSes(null); return location.reload(); }
+  $("who-name").textContent = isAdmin() ? "Administrator" : m.nama;
+  $("who-role").textContent = isAdmin() ? "Admin Perpustakaan" : "Anggota • " + m.nis;
+  $("who-av").textContent = isAdmin() ? "A" : initials(m.nama);
+  document.querySelectorAll(".admin-only").forEach((e) => e.classList.toggle("force-hide", !isAdmin()));
+  if (!isAdmin()) $("cert-modal").classList.add("hidden");
+  buildMenu();
+  go(isAdmin() ? "dashboard" : "beranda");
+}
+
+function tick() {
+  const n = new Date();
+  $("clock").textContent = n.toLocaleString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+setInterval(() => { tick(); if (curPage === "dashboard" && isAdmin()) renderDashStats(); }, 1000);
+
+/* ================= PENGHARGAAN PENGUNJUNG PALING RAJIN & SERTIFIKAT (ADMIN ONLY) ================= */
+let currentTopList = [];
+function getVisitorRanking(period = "all") {
+  const nowPrefix = isoToday().slice(0, 7); // YYYY-MM
+  const filtered = period === "month"
+    ? db.visits.filter((v) => String(v.date || "").startsWith(nowPrefix))
+    : db.visits;
+
+  const map = new Map();
+  filtered.forEach((v) => {
+    const key = (v.nis || v.nama || "").trim().toLowerCase();
+    if (!key) return;
+    const mem = v.nis ? memberOf(v.nis) : null;
+    const existing = map.get(key);
+    if (existing) {
+      existing.count += 1;
+      if (!existing.kelasJurusan && v.kelasJurusan) existing.kelasJurusan = v.kelasJurusan;
+    } else {
+      map.set(key, {
+        nis: v.nis || "-",
+        nama: (mem && mem.nama) || v.nama || "Pengunjung",
+        kelasJurusan: (mem && mem.kelasJurusan) || v.kelasJurusan || "-",
+        tipe: (mem && mem.tipe) || v.type || "Siswa",
+        count: 1
+      });
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => b.count - a.count || a.nama.localeCompare(b.nama, "id"));
+}
+
+function renderAwardPanel() {
+  if (!isAdmin()) {
+    $("award-panel").classList.add("force-hide");
+    return;
+  }
+  $("award-panel").classList.remove("force-hide");
+  const period = $("award-period").value || "all";
+  const periodLabel = period === "month" ? "Bulan Ini" : "Semua Waktu";
+  currentTopList = getVisitorRanking(period);
+
+  if (!currentTopList.length) {
+    $("award-content").innerHTML = `
+      <div>
+        <div class="award-badge">Penghargaan Literasi • ${esc(periodLabel)}</div>
+        <div class="award-winner">Belum Ada Data Kunjungan</div>
+        <p class="award-meta">Catat kunjungan pada menu Data Kunjungan untuk menentukan pengunjung paling rajin secara otomatis.</p>
+      </div>
+      <div class="muted" style="font-size:.82rem;text-align:right">Peringkat akan muncul otomatis berdasarkan jumlah kunjungan.</div>`;
+    $("btn-open-cert").disabled = true;
+    return;
+  }
+
+  $("btn-open-cert").disabled = false;
+  const top1 = currentTopList[0];
+  const top3 = currentTopList.slice(0, 3);
+
+  $("award-content").innerHTML = `
+    <div>
+      <div class="award-badge">Peringkat #1 Terajin • ${esc(periodLabel)}</div>
+      <div class="award-winner">${esc(top1.nama)}</div>
+      <div class="award-meta">NIS: <b>${esc(top1.nis)}</b> • Kelas/Jurusan: <b>${esc(top1.kelasJurusan)}</b> • Total Kunjungan: <b>${top1.count} kali</b></div>
+      <button type="button" class="btn btn-p btn-sm" id="btn-quick-cert">Buat Sertifikat ${esc(top1.nama)}</button>
+    </div>
+    <div>
+      ${top3.map((item, idx) => `
+        <div class="rank-item">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <span class="rank-num">#${idx + 1}</span>
+            <div style="min-width:0">
+              <div style="font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.nama)}</div>
+              <small>${esc(item.nis)} • ${esc(item.kelasJurusan)}</small>
+            </div>
+          </div>
+          <span class="pill ${idx === 0 ? "p-b" : "p-g"}">${item.count} kunjungan</span>
+        </div>`).join("")}
+    </div>`;
+
+  const quickBtn = $("btn-quick-cert");
+  if (quickBtn) quickBtn.onclick = () => openCertificateModal(0);
+}
+
+function buildCertificateHTML(recipient, periodLabel) {
+  const tgl = todayLongId();
+  return `
+    <div class="cert-frame-outer">
+      <div class="cert-frame-inner">
+        <div class="cert-header">
+          <img src="logo smk pmk.png" alt="Logo SMK Pratama Mulya" class="cert-logo" onerror="this.outerHTML='<div class=&quot;cert-logo-fb&quot;>SMK PMK</div>'">
+          <div class="cert-school">
+            <div class="kicker">Pemerintah Kabupaten Karawang • Satuan Pendidikan Menengah Kejuruan</div>
+            <h2>${esc(SCHOOL_NAME)}</h2>
+            <p>${esc(SCHOOL_ADDR)}</p>
+          </div>
+          <div style="width:76px"></div>
+        </div>
+
+        <div class="cert-title-block">
+          <h1>SERTIFIKAT PENGHARGAAN</h1>
+          <div class="cert-subtitle">Pengunjung Perpustakaan Terajin</div>
+        </div>
+
+        <div class="cert-body">
+          <div class="cert-lead">Diberikan dengan bangga kepada:</div>
+          <div class="cert-recipient">${esc(recipient.nama)}</div>
+          <div class="cert-student-meta">NIS: ${esc(recipient.nis)} &nbsp;|&nbsp; Kelas / Jurusan: ${esc(recipient.kelasJurusan)}</div>
+          <p class="cert-desc">
+            Atas dedikasi, kedisiplinan, dan antusiasme literasi sebagai <strong>Pengunjung Paling Rajin</strong>
+            di Perpustakaan <strong>${esc(SCHOOL_NAME)}</strong> (${esc(periodLabel)}) dengan total catatan
+            <strong>${Number(recipient.count)} kali kunjungan</strong>. Semoga menjadi inspirasi budaya membaca di lingkungan sekolah.
+          </p>
+        </div>
+
+        <div class="cert-sigs">
+          <div class="cert-sig-col">
+            <div class="cert-sig-date" style="visibility:hidden">Karawang, ${esc(tgl)}</div>
+            <div class="cert-sig-role">Kepala Sekolah</div>
+            <div class="cert-sig-line"></div>
+            <div class="cert-sig-name">${esc(KEPSEK_NAME)}</div>
+            <div class="cert-sig-nip">SMK Pratama Mulya Karawang</div>
+          </div>
+          <div class="cert-sig-col">
+            <div class="cert-sig-date">Karawang, ${esc(tgl)}</div>
+            <div class="cert-sig-role">Kepala Perpustakaan</div>
+            <div class="cert-sig-line"></div>
+            <div class="cert-sig-name">${esc(KA_PERPUS_NAME)}</div>
+            <div class="cert-sig-nip">Perpustakaan SMK Pratama Mulya Karawang</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openCertificateModal(selectedIndex = 0) {
+  if (!isAdmin()) return;
+  const period = $("award-period").value || "all";
+  const periodLabel = period === "month" ? "Periode Bulan Ini" : "Periode Keseluruhan";
+  currentTopList = getVisitorRanking(period);
+  if (!currentTopList.length) return;
+
+  const sel = $("cert-recipient-sel");
+  sel.innerHTML = currentTopList.slice(0, 10).map((item, idx) =>
+    `<option value="${idx}" ${idx === selectedIndex ? "selected" : ""}>#${idx + 1} ${esc(item.nama)} (${item.count} kunjungan)</option>`
+  ).join("");
+
+  const renderCert = () => {
+    const idx = Number(sel.value || 0);
+    const rec = currentTopList[idx] || currentTopList[0];
+    $("certificate-node").innerHTML = buildCertificateHTML(rec, periodLabel);
+  };
+
+  sel.onchange = renderCert;
+  renderCert();
+  $("cert-fb").innerHTML = "";
+  $("cert-modal").classList.remove("hidden");
+}
+
+$("award-period").onchange = renderAwardPanel;
+$("btn-open-cert").onclick = () => openCertificateModal(0);
+$("cert-close").onclick = () => $("cert-modal").classList.add("hidden");
+
+$("btn-download-cert-pdf").onclick = async () => {
+  if (!isAdmin()) return;
+  if (typeof html2canvas === "undefined" || !window.jspdf) {
+    return flash($("cert-fb"), "e", "Pustaka PDF belum termuat. Periksa koneksi internet Anda.");
+  }
+  const idx = Number($("cert-recipient-sel").value || 0);
+  const rec = currentTopList[idx] || currentTopList[0];
+  try {
+    const canvas = await html2canvas($("certificate-node"), {
+      scale: 2.5,
+      backgroundColor: "#fffdf8",
+      useCORS: true,
+      logging: false
+    });
+    const imgData = canvas.toDataURL("image/jpeg", 0.96);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const ratio = canvas.width / canvas.height;
+    let drawW = pageW - 16;
+    let drawH = drawW / ratio;
+    if (drawH > pageH - 16) {
+      drawH = pageH - 16;
+      drawW = drawH * ratio;
+    }
+    const x = (pageW - drawW) / 2;
+    const y = (pageH - drawH) / 2;
+    pdf.addImage(imgData, "JPEG", x, y, drawW, drawH);
+    const safeName = String(rec.nama || "Penerima").replace(/[^a-zA-Z0-9_-]+/g, "_");
+    pdf.save(`Sertifikat_Pengunjung_Terajin_${safeName}.pdf`);
+    flash($("cert-fb"), "o", `Sertifikat PDF atas nama <b>${esc(rec.nama)}</b> berhasil diunduh.`);
+  } catch (err) {
+    flash($("cert-fb"), "e", "Gagal membuat PDF sertifikat: " + esc(err.message));
+  }
+};
+
+/* ================= DASHBOARD ADMIN ================= */
+let chV = null, chL = null;
+const loanRow = (l) => {
+  const late = daysLate(l.dueDate, l.returnedDate), f = fineOf(l);
+  const st = l.returnedDate ? `<span class="pill p-g">Selesai</span>` : late > 0 ? `<span class="pill p-r">Terlambat ${late} hr</span>` : `<span class="pill p-a">Dipinjam</span>`;
+  return { late, f, st };
+};
+function renderDashStats() {
+  if (!isAdmin()) return;
+  const act = db.loans.filter((l) => !l.returnedDate), late = act.filter((l) => daysLate(l.dueDate) > 0);
+  $("st-titles").textContent = db.books.length;
+  $("st-stock").textContent = db.books.reduce((a, b) => a + Number(b.stock || 0), 0);
+  $("st-members").textContent = db.members.length;
+  $("st-active").textContent = act.length; $("st-late").textContent = late.length;
+  $("st-visits").textContent = db.visits.filter((v) => v.date === isoToday()).length;
+  renderAwardPanel();
+  $("dash-body").innerHTML = act.length ? act.map((l) => {
+    const r = loanRow(l);
+    return `<tr><td><b>${esc(l.nama)}</b><br><small>${esc(l.nis)} • ${esc(l.kelasJurusan)}</small></td><td>${esc(l.bookTitle)}<br><small>${esc(l.serial)}</small></td><td>${esc(l.borrowDate)}</td><td>${esc(l.dueDate)}</td><td>${r.st}</td><td><b>${rupiah(r.f)}</b></td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="muted" style="text-align:center">Tidak ada peminjaman aktif.</td></tr>`;
+}
+function renderCharts() {
+  if (typeof Chart === "undefined") return;
+  const lb = [], v = [], l = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i); const iso = toIso(d);
+    lb.push(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}`);
+    v.push(db.visits.filter((x) => x.date === iso).length);
+    l.push(db.loans.filter((x) => x.borrowDate === iso).length);
+  }
+  const opt = { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: "#eee9db" } }, x: { grid: { display: false } } } };
+  if (chV) chV.destroy(); if (chL) chL.destroy();
+  chV = new Chart($("chVisit"), { type: "line", data: { labels: lb, datasets: [{ data: v, borderColor: "#0b5d3b", backgroundColor: "#0b5d3b1f", fill: true, tension: .35, pointBackgroundColor: "#b8923a" }] }, options: opt });
+  chL = new Chart($("chLoan"), { type: "bar", data: { labels: lb, datasets: [{ data: l, backgroundColor: "#b8923a", borderRadius: 6 }] }, options: opt });
+}
+
+/* ================= SIRKULASI ADMIN ================= */
+const lStart = $("loan-start"), lDays = $("loan-days"), lDue = $("loan-due"), lBook = $("loan-book");
+function syncDue() {
+  let n = Math.min(MAX_DAYS, Math.max(1, Number(lDays.value || 7))); if (Number(lDays.value) > MAX_DAYS) lDays.value = MAX_DAYS;
+  lDue.value = addDays(lStart.value || isoToday(), n);
+}
+function syncPub() { const b = db.books.find((x) => x.code === lBook.value); $("loan-pub").value = b ? b.publisher : ""; }
+lStart.onchange = syncDue; lDays.oninput = syncDue; lBook.onchange = syncPub;
+function fillBookSelect(sel) {
+  const av = db.books.filter((b) => Number(b.stock) > 0);
+  const cur = sel.value;
+  sel.innerHTML = av.length ? av.map((b) => `<option value="${esc(b.code)}">${esc(b.title)} (Stok: ${b.stock})</option>`).join("") : `<option value="">-- Stok kosong --</option>`;
+  if (av.some((b) => b.code === cur)) sel.value = cur;
+}
+function autocomplete(input, menu, onPick) {
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    const list = q ? db.members.filter((m) => m.nis.toLowerCase().includes(q) || m.nama.toLowerCase().includes(q)).slice(0, 7) : [];
+    if (!list.length) return menu.classList.add("hidden");
+    menu.innerHTML = list.map((m) => `<div class="acr" data-nis="${esc(m.nis)}"><b>${esc(m.nis)}</b> — ${esc(m.nama)} (${esc(m.kelasJurusan)})</div>`).join("");
+    menu.classList.remove("hidden");
+  });
+  menu.addEventListener("click", (e) => { const r = e.target.closest(".acr"); if (!r) return; onPick(memberOf(r.dataset.nis)); menu.classList.add("hidden"); });
+}
+autocomplete($("loan-search"), $("loan-ac"), (m) => { $("loan-nis").value = m.nis; $("loan-class").value = m.kelasJurusan; $("loan-search").value = `${m.nama} (${m.nis})`; });
+autocomplete($("vis-name"), $("vis-ac"), (m) => { $("vis-name").value = m.nama; $("vis-nis").value = m.nis; $("vis-class").value = m.kelasJurusan; $("vis-type").value = m.tipe || "Siswa"; });
+document.addEventListener("click", (e) => { if (!e.target.closest(".ac")) { $("loan-ac").classList.add("hidden"); $("vis-ac").classList.add("hidden"); } });
+
+function newLoan(m, book, serial, start, days) {
+  const loan = {
+    id: "TRX-" + Date.now().toString(36).toUpperCase(),
+    nis: m.nis, nama: m.nama, kelasJurusan: m.kelasJurusan,
+    bookCode: book.code, bookTitle: book.title,
+    serial: serial || `${book.code}-${Math.floor(1000 + Math.random() * 9000)}`,
+    publisher: book.publisher, borrowDate: start, dueDate: addDays(start, days),
+    returnedDate: null, savedFine: 0
+  };
+  book.stock = Number(book.stock) - 1; db.loans.unshift(loan); saveDb(); return loan;
+}
+function validateAndCreateMemberLoan(m, book, daysRaw) {
+  const act = db.loans.filter((l) => l.nis === m.nis && !l.returnedDate);
+  if (!m) return { ok: false, msg: "Data anggota tidak ditemukan." };
+  if (!book || Number(book.stock) <= 0) return { ok: false, msg: "Stok buku tidak tersedia." };
+  if (act.some((l) => daysLate(l.dueDate) > 0)) return { ok: false, msg: "Anda memiliki pinjaman terlambat. Kembalikan buku terlambat terlebih dahulu." };
+  if (act.length >= MAX_ACTIVE) return { ok: false, msg: `Batas maksimal ${MAX_ACTIVE} pinjaman aktif tercapai.` };
+  if (act.some((l) => l.bookCode === book.code)) return { ok: false, msg: "Anda sedang meminjam buku ini." };
+  const days = Math.min(MAX_DAYS, Math.max(1, Number(daysRaw || 7)));
+  const loan = newLoan(m, book, "", isoToday(), days);
+  return { ok: true, loan };
+}
+
+$("loan-form").addEventListener("submit", (e) => {
+  e.preventDefault(); syncDue();
+  const fb = $("loan-fb"), nis = $("loan-nis").value.trim(), m = memberOf(nis), book = db.books.find((b) => b.code === lBook.value);
+  if (!m) return flash(fb, "e", "Pilih anggota dari hasil pencarian.");
+  if (!book || Number(book.stock) <= 0) return flash(fb, "e", "Stok buku habis.");
+  const l = newLoan(m, book, $("loan-serial").value.trim(), lStart.value || isoToday(), Math.min(MAX_DAYS, Math.max(1, Number(lDays.value))));
+  renderAll(); e.target.reset(); lStart.value = isoToday(); lDays.value = 7; syncDue();
+  flash(fb, "o", `Peminjaman <b>${esc(l.bookTitle)}</b> oleh ${esc(l.nama)} tercatat. Jatuh tempo ${esc(l.dueDate)}.`);
+});
+function finishReturn(id) {
+  const l = db.loans.find((x) => x.id === id); if (!l || l.returnedDate) return;
+  l.returnedDate = isoToday(); l.savedFine = daysLate(l.dueDate, l.returnedDate) * FINE;
+  const b = db.books.find((x) => x.code === l.bookCode); if (b) b.stock = Number(b.stock) + 1;
+  saveDb(); renderAll();
+}
+$("trx-q").oninput = renderTrx; $("trx-st").onchange = renderTrx;
+function renderTrx() {
+  const q = $("trx-q").value.trim().toLowerCase(), st = $("trx-st").value;
+  const rows = db.loans.filter((l) => (!q || l.nama.toLowerCase().includes(q) || l.bookTitle.toLowerCase().includes(q) || l.serial.toLowerCase().includes(q) || l.nis.includes(q)) &&
+    (st === "all" || (st === "selesai") === Boolean(l.returnedDate)));
+  $("trx-body").innerHTML = rows.length ? rows.map((l) => {
+    const r = loanRow(l);
+    return `<tr><td><b>${esc(l.nama)}</b><br><small>${esc(l.nis)} • ${esc(l.kelasJurusan)}</small></td><td>${esc(l.bookTitle)}</td><td>${esc(l.serial)}</td><td>${esc(l.borrowDate)}</td><td>${esc(l.dueDate)}</td>
+    <td>${r.st}<br><b>${rupiah(r.f)}</b></td><td>${l.returnedDate ? `<small>${esc(l.returnedDate)}</small>` : `<button class="btn btn-p btn-sm" data-ret="${esc(l.id)}">Kembali</button>`}</td></tr>`;
+  }).join("") : `<tr><td colspan="7" class="muted" style="text-align:center">Belum ada transaksi.</td></tr>`;
+}
+$("trx-body").addEventListener("click", (e) => { const b = e.target.closest("[data-ret]"); if (b) finishReturn(b.dataset.ret); });
+
+/* ================= SISI ANGGOTA ================= */
+const me = () => (ses && ses.nis ? memberOf(ses.nis) : null);
+const myLoans = () => db.loans.filter((l) => l.nis === ses.nis);
+function renderBeranda() {
+  const all = myLoans(), act = all.filter((l) => !l.returnedDate), late = act.filter((l) => daysLate(l.dueDate) > 0);
+  $("me-active").textContent = act.length; $("me-late").textContent = late.length;
+  $("me-fine").textContent = rupiah(act.reduce((a, l) => a + fineOf(l), 0)); $("me-total").textContent = all.length;
+  $("me-active-body").innerHTML = act.length ? act.map((l) => {
+    const r = loanRow(l);
+    return `<tr><td><b>${esc(l.bookTitle)}</b></td><td>${esc(l.serial)}</td><td>${esc(l.borrowDate)}</td><td>${esc(l.dueDate)}</td><td>${r.st}</td><td><b>${rupiah(r.f)}</b></td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="muted" style="text-align:center">Tidak ada pinjaman aktif.</td></tr>`;
+}
+function renderPinjam() {
+  const m = me(); if (!m) return;
+  $("me-loan-who").value = `${m.nama} (${m.nis} • ${m.kelasJurusan})`;
+  fillBookSelect($("me-loan-book")); syncMePub();
+  $("me-pinjam-body").innerHTML = myLoans().filter((l) => !l.returnedDate).map((l) => {
+    const r = loanRow(l);
+    return `<tr><td><b>${esc(l.bookTitle)}</b><br><small>${esc(l.serial)}</small></td><td>${esc(l.dueDate)}</td><td>${r.st}</td><td>${rupiah(r.f)}</td></tr>`;
+  }).join("") || `<tr><td colspan="4" class="muted" style="text-align:center">Belum ada pinjaman aktif.</td></tr>`;
+}
+function syncMePub() {
+  const b = db.books.find((x) => x.code === $("me-loan-book").value);
+  $("me-loan-pub").value = b ? b.publisher : "";
+  const d = Math.min(MAX_DAYS, Math.max(1, Number($("me-loan-days").value || 7)));
+  $("me-loan-due").value = addDays(isoToday(), d);
+}
+$("me-loan-book").onchange = syncMePub; $("me-loan-days").oninput = syncMePub;
+$("me-loan-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const fb = $("me-loan-fb"), m = me(), book = db.books.find((b) => b.code === $("me-loan-book").value);
+  const res = validateAndCreateMemberLoan(m, book, $("me-loan-days").value);
+  if (!res.ok) return flash(fb, "e", res.msg);
+  renderAll();
+  flash(fb, "o", `Peminjaman <b>${esc(res.loan.bookTitle)}</b> berhasil. No. seri <b>${esc(res.loan.serial)}</b>, kembali sebelum ${esc(res.loan.dueDate)}.`);
+});
+function renderRiwayat() {
+  $("riwayat-body").innerHTML = myLoans().map((l) => {
+    const r = loanRow(l);
+    return `<tr><td><b>${esc(l.bookTitle)}</b></td><td>${esc(l.serial)}</td><td>${esc(l.borrowDate)}</td><td>${esc(l.dueDate)}</td><td>${esc(l.returnedDate || "-")}</td><td>${r.st}</td><td>${rupiah(r.f)}</td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="muted" style="text-align:center">Belum ada riwayat.</td></tr>`;
+}
+function renderMyCard() { const m = me(); if (m) $("my-card").innerHTML = cardHTML(m); }
+$("my-photo").addEventListener("change", async (e) => {
+  const f = e.target.files[0], m = me(); if (!f || !m) return;
+  try { m.photo = await readImage(f, 360); saveDb(); renderMyCard(); flash($("my-fb"), "o", "Foto profil diperbarui."); }
+  catch (er) { flash($("my-fb"), "e", "Gagal membaca gambar."); }
+  e.target.value = "";
+});
+
+/* ================= KATALOG + PINJAM LANGSUNG ANGGOTA ================= */
+let coverTmp = "";
+$("add-book-toggle").onclick = () => $("add-book-panel").classList.toggle("hidden");
+$("bk-cover").addEventListener("change", async (e) => { const f = e.target.files[0]; coverTmp = f ? await readImage(f, 520) : ""; });
+$("book-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const g = (i) => $(i).value.trim(), code = g("bk-code");
+  const idx = db.books.findIndex((b) => b.code.toLowerCase() === code.toLowerCase());
+  const it = { code, title: g("bk-title"), author: g("bk-author"), publisher: g("bk-pub"), year: Number(g("bk-year")), category: g("bk-cat"), stock: Number(g("bk-stock")), preset: $("bk-preset").value, cover: coverTmp || (idx >= 0 ? db.books[idx].cover : "") };
+  if (idx >= 0) db.books[idx] = it; else db.books.push(it);
+  saveDb(); renderAll(); e.target.reset(); coverTmp = "";
+  flash($("book-fb"), "o", `Buku <b>${esc(it.title)}</b> tersimpan.`);
+});
+$("cat-q").oninput = renderCatalog;
+
+function renderCatalog() {
+  const q = $("cat-q").value.trim().toLowerCase();
+  const memberMode = !isAdmin() && !!ses;
+  $("cat-grid").innerHTML = db.books.filter((b) => !q || [b.title, b.category, b.author].some((x) => x.toLowerCase().includes(q))).map((b) => {
+    const hasStock = Number(b.stock) > 0;
+    const rightAction = isAdmin()
+      ? `<button class="ghost" data-delbook="${esc(b.code)}" title="Hapus">🗑</button>`
+      : memberMode
+        ? (hasStock
+          ? `<button type="button" class="btn btn-p btn-sm" data-borrow-book="${esc(b.code)}">Pinjam Buku</button>`
+          : `<span class="pill p-r">Stok Habis</span>`)
+        : "";
+    return `
+    <article class="book">
+      <div class="cover ${esc(b.preset)} ${b.cover ? "photo" : ""}" ${b.cover ? `style="background-image:url('${b.cover}')"` : ""}>
+        <span class="tag">${esc(b.category)}</span>
+        <div class="ct">${esc(b.title)}</div>
+      </div>
+      <div class="binfo">
+        <div>
+          <h4>${esc(b.title)}</h4>
+          <div class="m">${esc(b.author)}</div>
+          <div class="m">${esc(b.publisher)} • ${esc(b.year)} • ${esc(b.code)}</div>
+        </div>
+        <div class="bfoot">
+          <span>${hasStock ? "Tersedia: " + esc(b.stock) : '<span style="color:var(--red)">Stok habis</span>'}</span>
+          ${rightAction}
+        </div>
+      </div>
+    </article>`;
+  }).join("") || `<p class="muted">Buku tidak ditemukan.</p>`;
+}
+
+function syncCatModalDue() {
+  let d = Math.min(MAX_DAYS, Math.max(1, Number($("cm-days").value || 7)));
+  if (Number($("cm-days").value) > MAX_DAYS) $("cm-days").value = MAX_DAYS;
+  $("cm-due").value = addDays(isoToday(), d);
+}
+$("cm-days").oninput = syncCatModalDue;
+
+function openCatLoanModal(code) {
+  if (isAdmin()) return;
+  const book = db.books.find((b) => b.code === code);
+  if (!book) return;
+  $("cm-code").value = book.code;
+  $("cm-title").value = book.title;
+  $("cm-pub").value = book.publisher;
+  $("cm-stock").value = `${book.stock} eksemplar`;
+  $("cm-days").value = 7;
+  syncCatModalDue();
+  $("cat-modal-fb").innerHTML = "";
+  $("cat-loan-modal").classList.remove("hidden");
+}
+$("cat-loan-close").onclick = () => $("cat-loan-modal").classList.add("hidden");
+$("cat-loan-cancel").onclick = () => $("cat-loan-modal").classList.add("hidden");
+
+$("cat-modal-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (isAdmin()) return;
+  const m = me();
+  const book = db.books.find((b) => b.code === $("cm-code").value);
+  const res = validateAndCreateMemberLoan(m, book, $("cm-days").value);
+  if (!res.ok) return flash($("cat-modal-fb"), "e", res.msg);
+  $("cat-loan-modal").classList.add("hidden");
+  renderAll();
+  flash($("cat-loan-fb"), "o", `Berhasil meminjam <b>${esc(res.loan.bookTitle)}</b> (No. Seri: <b>${esc(res.loan.serial)}</b>, jatuh tempo <b>${esc(res.loan.dueDate)}</b>).`);
+});
+
+$("cat-grid").addEventListener("click", (e) => {
+  const borrowBtn = e.target.closest("[data-borrow-book]");
+  if (borrowBtn) return openCatLoanModal(borrowBtn.dataset.borrowBook);
+
+  const delBtn = e.target.closest("[data-delbook]");
+  if (delBtn && isAdmin()) {
+    db.books = db.books.filter((x) => x.code !== delBtn.dataset.delbook);
+    saveDb(); renderAll();
+  }
+});
+
+/* ================= KUNJUNGAN ================= */
+$("vis-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = { id: "V-" + Date.now(), date: isoToday(), time: new Date().toTimeString().slice(0, 5), nis: $("vis-nis").value.trim(), nama: $("vis-name").value.trim(), kelasJurusan: $("vis-class").value.trim(), type: $("vis-type").value, purpose: $("vis-purpose").value };
+  db.visits.unshift(v); saveDb(); renderAll(); e.target.reset(); flash($("vis-fb"), "o", `Kunjungan <b>${esc(v.nama)}</b> dicatat.`);
+});
+const visFiltered = () => { const f = $("vis-from").value, t = $("vis-to").value; return db.visits.filter((v) => (!f || v.date >= f) && (!t || v.date <= t)); };
+$("vis-from").onchange = renderVisits; $("vis-to").onchange = renderVisits;
+function renderVisits() {
+  const l = visFiltered(); $("vis-count").textContent = l.length + " kunjungan";
+  $("vis-body").innerHTML = l.length ? l.map((v, i) => `<tr><td>${i + 1}</td><td><b>${esc(v.nama)}</b><br><small>${esc(v.nis)} • ${esc(v.kelasJurusan)}</small></td><td>${esc(v.type)}</td><td>${esc(v.purpose)}</td><td>${esc(v.date)}</td><td>${esc(v.time)}</td><td><button class="ghost" data-delvis="${esc(v.id)}">🗑</button></td></tr>`).join("")
+    : `<tr><td colspan="7" class="muted" style="text-align:center">Belum ada kunjungan.</td></tr>`;
+}
+$("vis-body").addEventListener("click", (e) => { const b = e.target.closest("[data-delvis]"); if (b) { db.visits = db.visits.filter((v) => v.id !== b.dataset.delvis); saveDb(); renderAll(); } });
+$("vis-xls").onclick = () => exportSheet(visFiltered().map((v, i) => ({ No: i + 1, Nama: v.nama, NIS: v.nis, "Kelas Jurusan": v.kelasJurusan, Tipe: v.type, Keperluan: v.purpose, Tanggal: v.date, Jam: v.time })), "Kunjungan_Perpustakaan_SMK_PMK.xlsx");
+$("vis-pdf").onclick = () => {
+  const rows = visFiltered().map((v, i) => ({ No: i + 1, Nama: v.nama, NIS: v.nis, "Kelas Jurusan": v.kelasJurusan, Tipe: v.type, Keperluan: v.purpose, Tanggal: v.date, Jam: v.time }));
+  exportCleanTablePDF("LAPORAN DATA KUNJUNGAN PERPUSTAKAAN", rows, "Kunjungan_Perpustakaan_SMK_PMK.pdf", $("vis-from").value, $("vis-to").value);
+};
+
+/* ================= ANGGOTA & KARTU (ADMIN) ================= */
+let photoTmp = "";
+$("mem-photo").addEventListener("change", async (e) => { const f = e.target.files[0]; photoTmp = f ? await readImage(f, 360) : ""; });
+$("mem-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nis = $("mem-nis").value.trim(), idx = db.members.findIndex((m) => m.nis === nis);
+  const m = { nis, nama: $("mem-name").value.trim(), kelasJurusan: $("mem-class").value.trim(), tipe: $("mem-type").value, valid: $("mem-valid").value.trim() || "Berlaku selama menjadi siswa/guru", photo: photoTmp || (idx >= 0 ? db.members[idx].photo : "") };
+  if (idx >= 0) db.members[idx] = m; else db.members.push(m);
+  saveDb(); renderAll(); e.target.reset(); $("mem-valid").value = "Berlaku selama menjadi siswa/guru"; photoTmp = "";
+  flash($("mem-fb"), "o", `Anggota <b>${esc(m.nama)}</b> tersimpan.`); openCard(nis);
+});
+$("mem-q").oninput = renderMembers;
+function renderMembers() {
+  const q = $("mem-q").value.trim().toLowerCase(); $("mem-count").textContent = db.members.length;
+  const l = db.members.filter((m) => !q || m.nama.toLowerCase().includes(q) || m.nis.toLowerCase().includes(q));
+  $("mem-list").innerHTML = l.map((m) => `<div class="mrow"><div style="display:flex;align-items:center;gap:10px"><div class="mav">${m.photo ? `<img src="${m.photo}" alt="">` : esc(initials(m.nama))}</div>
+    <div><b style="font-size:.88rem">${esc(m.nama)}</b><br><small>${esc(m.nis)} • ${esc(m.kelasJurusan)}</small></div></div>
+    <div style="display:flex;align-items:center;gap:6px"><span class="pill p-g">${esc(m.tipe || "Siswa")}</span><button class="btn btn-w btn-sm" data-card-open="${esc(m.nis)}">Kartu</button><button class="ghost" data-delmem="${esc(m.nis)}">🗑</button></div></div>`).join("") || `<p class="muted">Belum ada anggota.</p>`;
+}
+$("mem-list").addEventListener("click", (e) => {
+  const o = e.target.closest("[data-card-open]"); if (o) return openCard(o.dataset.cardOpen);
+  const d = e.target.closest("[data-delmem]"); if (d) { db.members = db.members.filter((m) => m.nis !== d.dataset.delmem); db.accounts = db.accounts.filter((a) => a.nis !== d.dataset.delmem); saveDb(); renderAll(); }
+});
+function renderAccounts() {
+  $("acc-count").textContent = db.accounts.length;
+  $("acc-body").innerHTML = db.accounts.map((a) => {
+    const m = memberOf(a.nis) || {};
+    return `<tr><td><b>${esc(m.nama || "-")}</b></td><td>${esc(a.nis)}</td><td>${esc(m.kelasJurusan || "-")}</td><td>${esc(a.createdAt)}</td><td><button class="btn btn-w btn-sm" data-resetacc="${esc(a.nis)}">Reset Password</button> <button class="btn btn-r btn-sm" data-delacc="${esc(a.nis)}">Hapus Akun</button></td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="muted" style="text-align:center">Belum ada anggota yang mendaftar akun.</td></tr>`;
+}
+$("acc-body").addEventListener("click", (e) => {
+  const r = e.target.closest("[data-resetacc]"), d = e.target.closest("[data-delacc]");
+  if (r) {
+    const p = prompt("Password baru (min. 6 karakter):");
+    if (p && p.length >= 6) { db.accounts.find((a) => a.nis === r.dataset.resetacc).hash = passHash(r.dataset.resetacc, p); saveDb(); }
+  }
+  if (d) { db.accounts = db.accounts.filter((a) => a.nis !== d.dataset.delacc); saveDb(); renderAll(); }
+});
+
+/* ================= MODAL & UNDUH KARTU ================= */
+function openCard(nis) { const m = memberOf(nis); if (!m) return; $("modal-card").innerHTML = cardHTML(m); $("card-modal").classList.remove("hidden"); }
+$("card-close").onclick = () => $("card-modal").classList.add("hidden");
+const activeCardEl = () => ($("card-modal").classList.contains("hidden") ? $("my-card") : $("modal-card")).querySelector(".idcard");
+async function cardCanvas() { return html2canvas(activeCardEl(), { scale: 3, backgroundColor: null, useCORS: true }); }
+document.querySelectorAll("[data-card]").forEach((b) => b.addEventListener("click", async () => {
+  const k = b.dataset.card; if (!activeCardEl()) return;
+  try {
+    if (k === "print") {
+      const cv = await cardCanvas(), nm = (activeCardEl().querySelector(".nm") || {}).textContent || "anggota";
+      const w = window.open("", "_blank");
+      if (w) {
+        w.document.write(`<html><body style="margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh"><img src="${cv.toDataURL("image/png")}" style="max-width:520px;width:100%" onload="window.print();window.close()"></body></html>`);
+        w.document.close();
+      }
+      return;
+    }
+    const cv = await cardCanvas(), nm = (activeCardEl().querySelector(".nm") || {}).textContent || "anggota";
+    if (k === "png") { const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = `Kartu_${nm.replace(/\s+/g, "_")}.png`; a.click(); }
+    else {
+      const { jsPDF } = window.jspdf; const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: [85.6, 54] });
+      pdf.addImage(cv.toDataURL("image/png"), "PNG", 0, 0, 85.6, 54); pdf.save(`Kartu_${nm.replace(/\s+/g, "_")}.pdf`);
+    }
+  } catch (er) { console.error(er); }
+}));
+
+/* ================= IMPOR / EKSPOR EXCEL & PDF LAPORAN CLEAN ================= */
+function exportSheet(rows, name) {
+  if (typeof XLSX === "undefined" || !rows.length) return;
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Laporan"); XLSX.writeFile(wb, name);
+}
+
+/* Menghasilkan dokumen PDF murni (tanpa elemen UI/gambar fitur) menggunakan jsPDF */
+function exportCleanTablePDF(reportTitle, rows, fileName, dateFrom = "", dateTo = "") {
+  if (!window.jspdf || !rows.length) return;
+  const { jsPDF } = window.jspdf;
+  const cols = Object.keys(rows[0]);
+  const landscape = cols.length >= 6;
+  const doc = new jsPDF({ orientation: landscape ? "landscape" : "portrait", unit: "mm", format: "a4" });
+
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const marginX = 14;
+  const usableW = pageW - marginX * 2;
+  let y = 14;
+
+  // Kop resmi bersih
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12.5);
+  doc.setTextColor(6, 56, 42);
+  doc.text(`PERPUSTAKAAN ${SCHOOL_NAME}`, pageW / 2, y, { align: "center" });
+
+  y += 5;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(90, 105, 98);
+  doc.text(SCHOOL_ADDR, pageW / 2, y, { align: "center" });
+
+  y += 3;
+  doc.setDrawColor(11, 93, 59);
+  doc.setLineWidth(0.7);
+  doc.line(marginX, y, pageW - marginX, y);
+  y += 1.2;
+  doc.setDrawColor(180, 141, 53);
+  doc.setLineWidth(0.3);
+  doc.line(marginX, y, pageW - marginX, y);
+
+  // Judul laporan & informasi filter
+  y += 7;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.setTextColor(17, 34, 27);
+  doc.text(reportTitle, marginX, y);
+
+  y += 5;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(90, 105, 98);
+  const rangeText = (dateFrom || dateTo) ? `Periode: ${dateFrom || "Awal"} s/d ${dateTo || "Akhir"}` : "Periode: Semua Data";
+  doc.text(`${rangeText}   |   Jumlah Data: ${rows.length}`, marginX, y);
+
+  // Hitung lebar kolom proporsional
+  const weights = cols.map((c) => {
+    if (/^no$/i.test(c)) return 0.55;
+    if (/nis|kode|jam|tahun|stok|tipe/i.test(c)) return 0.9;
+    if (/tanggal|pinjam|jatuh tempo|dikembalikan|status/i.test(c)) return 1.05;
+    if (/denda/i.test(c)) return 1.1;
+    if (/peminjam|buku|judul|nama/i.test(c)) return 1.75;
+    return 1.15;
+  });
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const colWidths = weights.map((w) => (w / totalW) * usableW);
+
+  const lineH = 3.8;
+  const padX = 1.8;
+  const padY = 2.2;
+
+  function drawHeader() {
+    y += 5;
+    doc.setFillColor(232, 242, 236);
+    doc.setDrawColor(180, 175, 160);
+    doc.setLineWidth(0.2);
+    doc.rect(marginX, y, usableW, 7.5, "FD");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.8);
+    doc.setTextColor(6, 56, 42);
+    let cx = marginX;
+    cols.forEach((col, i) => {
+      doc.text(col, cx + padX, y + 4.8);
+      if (i > 0) doc.line(cx, y, cx, y + 7.5);
+      cx += colWidths[i];
+    });
+    y += 7.5;
+  }
+
+  drawHeader();
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.6);
+  doc.setTextColor(25, 38, 32);
+
+  rows.forEach((row, rIdx) => {
+    const cellLines = cols.map((col, i) => {
+      const val = col === "Denda (Rp)" ? rupiah(row[col]) : String(row[col] ?? "-");
+      return doc.splitTextToSize(val, Math.max(8, colWidths[i] - padX * 2));
+    });
+    const maxLines = Math.max(...cellLines.map((cl) => cl.length), 1);
+    const rowH = maxLines * lineH + padY * 2;
+
+    if (y + rowH > pageH - 42) {
+      doc.addPage();
+      y = 14;
+      drawHeader();
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.6);
+      doc.setTextColor(25, 38, 32);
+    }
+
+    if (rIdx % 2 === 1) {
+      doc.setFillColor(251, 250, 246);
+      doc.rect(marginX, y, usableW, rowH, "F");
+    }
+    doc.setDrawColor(225, 221, 210);
+    doc.setLineWidth(0.15);
+    doc.rect(marginX, y, usableW, rowH, "S");
+
+    let cx = marginX;
+    cellLines.forEach((lines, i) => {
+      if (i > 0) doc.line(cx, y, cx, y + rowH);
+      lines.forEach((ln, li) => {
+        doc.text(ln, cx + padX, y + padY + lineH * 0.78 + li * lineH);
+      });
+      cx += colWidths[i];
+    });
+    y += rowH;
+  });
+
+  // Blok tanda tangan resmi di kanan bawah
+  if (y + 34 > pageH - 10) {
+    doc.addPage();
+    y = 20;
+  } else {
+    y += 10;
+  }
+  const sigW = 68;
+  const sigX = pageW - marginX - sigW;
+  const sigCenter = sigX + sigW / 2;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.8);
+  doc.setTextColor(25, 38, 32);
+  doc.text(`Karawang, ${todayLongId()}`, sigCenter, y, { align: "center" });
+  y += 4.5;
+  doc.text("Kepala Perpustakaan,", sigCenter, y, { align: "center" });
+  y += 18;
+  doc.setFont("helvetica", "bold");
+  doc.text(KA_PERPUS_NAME, sigCenter, y, { align: "center" });
+  const nameW = doc.getTextWidth(KA_PERPUS_NAME);
+  doc.setLineWidth(0.3);
+  doc.line(sigCenter - nameW / 2, y + 0.8, sigCenter + nameW / 2, y + 0.8);
+
+  doc.save(fileName);
+}
+
+document.querySelectorAll('[data-act="tpl"]').forEach((b) => b.addEventListener("click", () => {
+  if (typeof XLSX === "undefined") return;
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["NAMA", "NIS", "KELAS JURUSAN"], ["Siti Nurhaliza", "2026004", "X RPL 3"], ["Bima Sakti", "2026005", "XI TKJ 1"]]), "Anggota");
+  XLSX.writeFile(wb, "Template_Anggota_SMK_PMK.xlsx");
+}));
+document.querySelectorAll('[data-act="upl"]').forEach((inp) => inp.addEventListener("change", (e) => {
+  const file = e.target.files[0], out = inp.closest(".panel").querySelector(".imp-fb"); e.target.value = "";
+  if (!file || typeof XLSX === "undefined") return;
+  const rd = new FileReader();
+  rd.onload = (ev) => {
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }); let n = 0;
+      rows.forEach((r) => {
+        const x = {}; Object.keys(r).forEach((k) => (x[k.toLowerCase().replace(/[^a-z0-9]/g, "")] = String(r[k]).trim()));
+        const nama = x.nama || x.namalengkap || "", nis = x.nis || "", kj = x.kelasjurusan || x.kelas || x.jurusan || "";
+        if (!nama || !nis) return;
+        const i = db.members.findIndex((m) => m.nis === nis);
+        if (i >= 0) db.members[i] = { ...db.members[i], nama, kelasJurusan: kj }; else db.members.push({ nis, nama, kelasJurusan: kj, tipe: "Siswa", valid: "Berlaku selama menjadi siswa/guru", photo: "" });
+        n++;
+      });
+      saveDb(); renderAll(); flash(out, "o", `Berhasil mengimpor ${n} anggota dari <b>${esc(file.name)}</b>.`);
+    } catch (er) { flash(out, "e", "Gagal membaca file: " + esc(er.message)); }
+  };
+  rd.readAsArrayBuffer(file);
+}));
+
+/* ================= LAPORAN ================= */
+function reportData() {
+  const k = $("rep-kind").value, f = $("rep-from").value, t = $("rep-to").value, inR = (d) => (!f || d >= f) && (!t || d <= t);
+  if (k === "sirkulasi") return db.loans.filter((l) => inR(l.borrowDate)).map((l, i) => ({ No: i + 1, Peminjam: `${l.nama} (${l.nis} • ${l.kelasJurusan})`, Buku: l.bookTitle, "No. Seri": l.serial, Penerbit: l.publisher, Pinjam: l.borrowDate, "Jatuh Tempo": l.dueDate, Dikembalikan: l.returnedDate || "-", Status: l.returnedDate ? "Selesai" : daysLate(l.dueDate) > 0 ? "Terlambat" : "Dipinjam", "Denda (Rp)": fineOf(l) }));
+  if (k === "kunjungan") return db.visits.filter((v) => inR(v.date)).map((v, i) => ({ No: i + 1, Nama: v.nama, NIS: v.nis, "Kelas Jurusan": v.kelasJurusan, Keperluan: v.purpose, Tanggal: v.date, Jam: v.time }));
+  if (k === "katalog") return db.books.map((b, i) => ({ No: i + 1, Kode: b.code, Judul: b.title, Kategori: b.category, Penulis: b.author, Penerbit: b.publisher, Tahun: b.year, Stok: b.stock }));
+  return db.members.map((m, i) => ({ No: i + 1, NIS: m.nis, Nama: m.nama, "Kelas Jurusan": m.kelasJurusan, Tipe: m.tipe || "Siswa" }));
+}
+function renderReport() {
+  const r = reportData(); $("rep-count").textContent = r.length + " data";
+  if (!r.length) { $("rep-wrap").innerHTML = `<p class="muted">Tidak ada data pada filter ini.</p>`; return; }
+  const c = Object.keys(r[0]);
+  $("rep-wrap").innerHTML = `<table><thead><tr>${c.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${r.map((row) => `<tr>${c.map((x) => `<td>${esc(x === "Denda (Rp)" ? rupiah(row[x]) : row[x])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+["rep-kind", "rep-from", "rep-to"].forEach((i) => ($(i).onchange = renderReport));
+$("rep-xls").onclick = () => exportSheet(reportData(), `Rekap_${$("rep-kind").value}_SMK_PMK.xlsx`);
+$("rep-pdf").onclick = () => {
+  const labels = {
+    sirkulasi: "LAPORAN SIRKULASI DAN DENDA PERPUSTAKAAN",
+    kunjungan: "LAPORAN KUNJUNGAN PERPUSTAKAAN",
+    katalog: "LAPORAN KATALOG BUKU PERPUSTAKAAN",
+    anggota: "LAPORAN DATA ANGGOTA PERPUSTAKAAN"
+  };
+  const k = $("rep-kind").value;
+  exportCleanTablePDF(labels[k] || "LAPORAN PERPUSTAKAAN", reportData(), `Rekap_${k}_SMK_PMK.pdf`, $("rep-from").value, $("rep-to").value);
+};
+
+/* ================= ASISTEN ================= */
+$("ai-go").onclick = () => {
+  const q = $("ai-q").value.trim().toLowerCase(), act = db.loans.filter((l) => !l.returnedDate), late = act.filter((l) => daysLate(l.dueDate) > 0);
+  const fine = act.reduce((a, l) => a + fineOf(l), 0), stock = db.books.reduce((a, b) => a + Number(b.stock || 0), 0);
+  let t = "";
+  if (/denda|bayar/.test(q)) t = `Total denda berjalan <b>${rupiah(fine)}</b> dari ${late.length} pinjaman terlambat (Rp 1.000/hari).`;
+  else if (/lambat/.test(q)) t = late.length ? "Terlambat: " + late.map((l) => `${esc(l.nama)} (${esc(l.bookTitle)}, ${daysLate(l.dueDate)} hari)`).join("; ") : "Tidak ada pinjaman terlambat.";
+  else if (/stok|buku|koleksi/.test(q)) t = `${db.books.length} judul, ${stock} eksemplar. Stok terbanyak: ${esc(([...db.books].sort((a, b) => b.stock - a.stock)[0] || {}).title || "-")}.`;
+  else if (/anggota|akun/.test(q)) t = `${db.members.length} anggota, ${db.accounts.length} di antaranya sudah memiliki akun.`;
+  else if (/kunjung/.test(q)) t = `${db.visits.filter((v) => v.date === isoToday()).length} kunjungan hari ini, total ${db.visits.length}.`;
+  else t = `${db.books.length} judul (${stock} eksemplar), ${db.members.length} anggota, ${act.length} pinjaman aktif (${late.length} terlambat), denda berjalan <b>${rupiah(fine)}</b>.`;
+  $("ai-out").innerHTML = t;
+};
+
+/* ================= RENDER & INIT ================= */
+function renderAll() {
+  tick(); lStart.value = lStart.value || isoToday(); syncDue();
+  fillBookSelect(lBook); syncPub();
+  if (isAdmin()) { renderDashStats(); if (curPage === "dashboard") renderCharts(); renderTrx(); renderVisits(); renderMembers(); renderAccounts(); renderReport(); }
+  else { renderBeranda(); renderPinjam(); renderRiwayat(); renderMyCard(); }
+  renderCatalog();
+}
+function route() {
+  const v = parseVerify();
+  if (v) { $("login-screen").classList.add("hidden"); $("main-app").classList.add("hidden"); $("verify-screen").classList.remove("hidden"); renderVerify(v); return; }
+  $("verify-screen").classList.add("hidden");
+  if (ses) openApp(); else { $("main-app").classList.add("hidden"); $("login-screen").classList.remove("hidden"); }
+}
+window.addEventListener("hashchange", () => { if (parseVerify() || !$("verify-screen").classList.contains("hidden")) route(); });
+tick(); route();
+</script>
+</body>
+</html>
