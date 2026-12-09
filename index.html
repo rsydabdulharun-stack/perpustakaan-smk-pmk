@@ -174,9 +174,12 @@ small,.muted{color:var(--ink2)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:18px}
 .book{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;transition:.2s}
 .book:hover{transform:translateY(-3px)}
-.cover{height:164px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background-size:cover;background-position:center;position:relative}
+.cover{height:236px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background-size:cover;background-position:center;position:relative;overflow:hidden}
 .cover>*{position:relative;z-index:1}
-.cover.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0002,#000a)}
+.cover.real{background:linear-gradient(180deg,#f4f8fc,#e3ebf3)}
+.cover .cimg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain;filter:drop-shadow(0 6px 10px #0003);z-index:0}
+.cover.real .tag{position:absolute;top:10px;left:10px;z-index:2;box-shadow:0 1px 4px #0002}
+.cover .cbot{margin-top:auto}.cover .cls{font-size:.76rem;font-weight:600;opacity:.92;margin-top:4px}
 .cover .ct{font-weight:700;font-size:.98rem;line-height:1.25;text-shadow:0 1px 4px #0006}
 .tag{align-self:flex-start;background:#fffffff0;color:var(--ink);font-size:.69rem;font-weight:700;padding:3px 9px;border-radius:99px}
 .a1{background:linear-gradient(135deg,#0a6fb5,#27a7e0)}.a2{background:linear-gradient(135deg,#087a80,#1fb5ad)}
@@ -419,9 +422,11 @@ small,.muted{color:var(--ink2)}
       <section id="page-katalog" class="pg hidden">
         <div id="cat-loan-fb"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-          <input id="cat-q" class="control" style="max-width:300px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:240px;max-width:520px"><input id="cat-q" class="control" style="flex:1;min-width:170px;max-width:260px" placeholder="Cari judul, penulis, kelas, rak…"><select id="cat-filter" class="control" style="width:auto;max-width:220px" aria-label="Filter kategori"><option value="">Semua kategori</option></select></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button id="btn-open-donate" type="button" class="btn btn-g"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 10.5C8.5 8.2 7.3 6.6 7.3 4.9a2.5 2.5 0 014.7-1.2 2.500 2.500 0 014.7 1.2c0 1.700-1.200 3.300-4.700 5.600z"/><path d="M12 10.5C8.5 8.2 7.3 6.6 7.3 4.9a2.5 2.5 0 014.7-1.2 2.5 2.5 0 014.7 1.2c0 1.7-1.2 3.3-4.7 5.6z"/><path d="M3 13c3.500-.8 6.500 0 9 2 2.500-2 5.500-2.8 9-2v6.500c-3.500-.8-6.500 0-9 2-2.500-2-5.500-2.800-9-2zM12 15v6.500"/></svg>Donasi Buku</button>
+            <button id="cover-refresh" type="button" class="btn btn-g admin-only" title="Cari ulang cover yang belum ditemukan">Cari Ulang Cover</button>
+            <button id="cover-export" type="button" class="btn btn-g admin-only" title="Salin daftar cover yang sudah ditemukan">Salin Data Cover</button>
             <button id="add-book-toggle" type="button" class="btn btn-p admin-only">+ Tambah Buku</button>
           </div>
         </div>
@@ -435,6 +440,7 @@ small,.muted{color:var(--ink2)}
             <div class="field"><label>Gambar Sampul (opsional)</label><input id="bk-cover" type="file" accept="image/*" class="control"></div>
             <button class="btn btn-p">Simpan Buku</button>
           </form></div>
+        <div id="cat-sum" class="muted" style="font-size:.84rem;margin:0 0 12px"></div>
         <div id="cat-grid" class="cgrid"></div>
       </section>
 
@@ -713,6 +719,87 @@ function readImage(file, max = 360) {
 }
 
 /* ================= DATA ================= */
+/* Katalog dari Data Inventaris Buku (Rak 1, 2, 3). Judul yang sama di beberapa rak digabung menjadi 1 entri;
+   "total" = jumlah eksemplar seluruh rak, "rak" = daftar rak tempat buku berada. */
+const CAT_VER = "inventaris-2026-12-09";
+const CATALOG_SEED = [
+  {"code": "BDA-10-001", "title": "Panggelar Basa Sunda", "author": "Yayat Sudaryat", "kelas": "X", "category": "Bahasa Daerah", "total": 1, "rak": [2], "preset": "a3", "qt": "Panggelar Basa Sunda", "qa": ["yayat", "sudaryat"], "kn": [10], "cu": 1},
+  {"code": "BIN-10-001", "title": "Bahasa Indonesia", "author": "Suherli, dkk.", "kelas": "X", "category": "Bahasa Indonesia", "total": 8, "rak": [2], "preset": "a1", "qt": "Bahasa Indonesia", "qa": ["suherli"], "kn": [10], "cu": 0},
+  {"code": "BIN-11-002", "title": "Bahasa Indonesia", "author": "Suherli", "kelas": "XI", "category": "Bahasa Indonesia", "total": 1, "rak": [2], "preset": "a1", "qt": "Bahasa Indonesia", "qa": ["suherli"], "kn": [11], "cu": 0},
+  {"code": "BIN-11-003", "title": "Bahasa Indonesia", "author": "Pipit Dwi Komariah, S.S., M.Pd.", "kelas": "XI", "category": "Bahasa Indonesia", "total": 3, "rak": [2], "preset": "a1", "qt": "Bahasa Indonesia", "qa": ["pipit", "komariah"], "kn": [11], "cu": 1},
+  {"code": "BIN-10-004", "title": "Bahasa Indonesia (Edisi Revisi)", "author": "Fadillah Tri Aulia", "kelas": "X", "category": "Bahasa Indonesia", "total": 95, "rak": [2, 3], "preset": "a1", "qt": "Bahasa Indonesia", "qa": ["fadillah", "aulia"], "kn": [10], "cu": 1},
+  {"code": "BIN-12-005", "title": "Berbahasa & Bersastra Indonesia", "author": "Ismail Kusmayadi", "kelas": "XII", "category": "Bahasa Indonesia", "total": 2, "rak": [2], "preset": "a1", "qt": "Berbahasa dan Bersastra Indonesia", "qa": ["ismail", "kusmayadi"], "kn": [12], "cu": 1},
+  {"code": "BIN-11-006", "title": "Berbahasa & Bersastra Indonesia (Edisi Revisi)", "author": "Heny Marwati", "kelas": "XI", "category": "Bahasa Indonesia", "total": 2, "rak": [2], "preset": "a1", "qt": "Berbahasa dan Bersastra Indonesia", "qa": ["heny", "marwati"], "kn": [11], "cu": 1},
+  {"code": "BIN-10-007", "title": "Berbahasa dan Bersastra Indonesia", "author": "Fadillah Tri Aulia", "kelas": "X", "category": "Bahasa Indonesia", "total": 6, "rak": [3], "preset": "a1", "qt": "Berbahasa dan Bersastra Indonesia", "qa": ["fadillah", "aulia"], "kn": [10], "cu": 1},
+  {"code": "BIN-11-008", "title": "Berbahasa dan Bersastra Indonesia", "author": "Herny Marwati, dkk.", "kelas": "XI", "category": "Bahasa Indonesia", "total": 145, "rak": [2, 3], "preset": "a1", "qt": "Berbahasa dan Bersastra Indonesia", "qa": ["herny", "marwati"], "kn": [11], "cu": 1},
+  {"code": "BIN-12-009", "title": "Berbahasa dan Bersastra Indonesia", "author": "Bambang Trimansyah", "kelas": "XII", "category": "Bahasa Indonesia", "total": 200, "rak": [2, 3], "preset": "a1", "qt": "Berbahasa dan Bersastra Indonesia", "qa": ["bambang", "trimansyah"], "kn": [12], "cu": 1},
+  {"code": "BIG-10-001", "title": "Bahasa Inggris", "author": "Utami Widiati, dkk.", "kelas": "X", "category": "Bahasa Inggris", "total": 9, "rak": [2], "preset": "a2", "qt": "Bahasa Inggris", "qa": ["utami", "widiati"], "kn": [10], "cu": 1},
+  {"code": "BIG-11-002", "title": "Bahasa Inggris: English for Change", "author": "Fuji Astuti", "kelas": "XI", "category": "Bahasa Inggris", "total": 120, "rak": [2], "preset": "a2", "qt": "English for Change", "qa": ["fuji", "astuti"], "kn": [11], "cu": 1},
+  {"code": "BIG-12-003", "title": "Bahasa Inggris: Life Today", "author": "Marjenny, dkk.", "kelas": "XII", "category": "Bahasa Inggris", "total": 2, "rak": [2], "preset": "a2", "qt": "Life Today", "qa": ["marjenny"], "kn": [12], "cu": 1},
+  {"code": "BIG-10-004", "title": "Bahasa Inggris: When English Comes in Handy", "author": "Herman Benyamin", "kelas": "X", "category": "Bahasa Inggris", "total": 2, "rak": [2], "preset": "a2", "qt": "When English Comes in Handy", "qa": ["herman", "benyamin"], "kn": [10], "cu": 1},
+  {"code": "BIG-10-005", "title": "Bahasa Inggris: Work in Progress", "author": "Budi Hermawan", "kelas": "X", "category": "Bahasa Inggris", "total": 70, "rak": [2], "preset": "a2", "qt": "Work in Progress", "qa": ["budi", "hermawan"], "kn": [10], "cu": 1},
+  {"code": "BIG-10-006", "title": "English for SMK", "author": "Suhermawan, dkk.", "kelas": "X", "category": "Bahasa Inggris", "total": 1, "rak": [2], "preset": "a2", "qt": "English for SMK", "qa": ["suhermawan"], "kn": [10], "cu": 1},
+  {"code": "BIG-10-007", "title": "Smart Path to Learning English", "author": "Anik M. Indriastuti", "kelas": "X", "category": "Bahasa Inggris", "total": 6, "rak": [1], "preset": "a2", "qt": "Smart Path to Learning English", "qa": ["anik", "indriastuti"], "kn": [10], "cu": 0},
+  {"code": "BIG-11-008", "title": "SPLASH (Smart Path to Learning English)", "author": "Anik M. Indriastuti", "kelas": "XI", "category": "Bahasa Inggris", "total": 5, "rak": [1], "preset": "a2", "qt": "Smart Path to Learning English", "qa": ["anik", "indriastuti"], "kn": [11], "cu": 0},
+  {"code": "BIG-12-009", "title": "SPLASH (Smart Path to Learning English)", "author": "Anik M. Indriastuti", "kelas": "XII", "category": "Bahasa Inggris", "total": 5, "rak": [1], "preset": "a2", "qt": "Smart Path to Learning English", "qa": ["anik", "indriastuti"], "kn": [12], "cu": 0},
+  {"code": "DKV-10-001", "title": "Dasar-Dasar Desain Komunikasi Visual", "author": "Ika Yulianti, dkk.", "kelas": "X", "category": "Desain Komunikasi Visual", "total": 22, "rak": [1], "preset": "a3", "qt": "Dasar-Dasar Desain Komunikasi Visual", "qa": ["yulianti"], "kn": [10], "cu": 1},
+  {"code": "IPS-09-001", "title": "Ilmu Pengetahuan Sosial", "author": "Iwan Setiawan", "kelas": "IX", "category": "IPS", "total": 1, "rak": [2], "preset": "a2", "qt": "Ilmu Pengetahuan Sosial", "qa": ["iwan", "setiawan"], "kn": [9], "cu": 1},
+  {"code": "MTK-10-001", "title": "Matematika", "author": "Bornok Sinaga", "kelas": "X", "category": "Matematika", "total": 7, "rak": [3], "preset": "a4", "qt": "Matematika", "qa": ["bornok", "sinaga"], "kn": [10], "cu": 1},
+  {"code": "MTK-10-002", "title": "Matematika", "author": "Dicky Susanto", "kelas": "X", "category": "Matematika", "total": 62, "rak": [3], "preset": "a4", "qt": "Matematika", "qa": ["dicky", "susanto"], "kn": [10], "cu": 0},
+  {"code": "MTK-11-003", "title": "Matematika", "author": "Dicky Susanto, dkk.", "kelas": "XI", "category": "Matematika", "total": 168, "rak": [1, 3], "preset": "a4", "qt": "Matematika", "qa": ["dicky", "susanto"], "kn": [11], "cu": 0},
+  {"code": "MTK-12-004", "title": "Matematika", "author": "Mohammad Tohir, dkk.", "kelas": "XII", "category": "Matematika", "total": 105, "rak": [3], "preset": "a4", "qt": "Matematika", "qa": ["mohammad", "tohir"], "kn": [12], "cu": 1},
+  {"code": "OTO-10-001", "title": "Dasar-Dasar Otomotif 1", "author": "Nanang Sofyan Riyadi, dkk.", "kelas": "X", "category": "Otomotif", "total": 21, "rak": [1], "preset": "a2", "qt": "Dasar-Dasar Otomotif 1", "qa": ["nanang", "riyadi"], "kn": [10], "cu": 1},
+  {"code": "OTO-12-002", "title": "Dasar-Dasar Otomotif 2", "author": "Wahyu Eko Widyatmoko", "kelas": "XII", "category": "Otomotif", "total": 23, "rak": [1], "preset": "a2", "qt": "Dasar-Dasar Otomotif 2", "qa": ["wahyu", "widyatmoko"], "kn": [12], "cu": 1},
+  {"code": "OTO-10-003", "title": "Dasar-Dasar Teknik Otomotif", "author": "Kasus Buwono, dkk.", "kelas": "X (Volume 2)", "category": "Otomotif", "total": 8, "rak": [1], "preset": "a2", "qt": "Dasar-Dasar Teknik Otomotif", "qa": ["kasus", "buwono"], "kn": [10], "cu": 1},
+  {"code": "OTO-12-004", "title": "Pemeliharaan Mesin Sepeda Motor", "author": "Z. Furqon, S.T., dkk.", "kelas": "XII", "category": "Otomotif", "total": 1, "rak": [2], "preset": "a2", "qt": "Pemeliharaan Mesin Sepeda Motor", "qa": ["furqon"], "kn": [12], "cu": 1},
+  {"code": "OTO-11-005", "title": "Perawatan dan Perbaikan Engine Sepeda Motor", "author": "Nurholis Kamaludin", "kelas": "XI", "category": "Otomotif", "total": 5, "rak": [1], "preset": "a2", "qt": "Perawatan dan Perbaikan Engine Sepeda Motor", "qa": ["nurholis", "kamaludin"], "kn": [11], "cu": 1},
+  {"code": "OTO-12-006", "title": "Perawatan dan Perbaikan Engine Sepeda Motor", "author": "Tatang Mulyana", "kelas": "XII", "category": "Otomotif", "total": 5, "rak": [1], "preset": "a2", "qt": "Perawatan dan Perbaikan Engine Sepeda Motor", "qa": ["tatang", "mulyana"], "kn": [12], "cu": 1},
+  {"code": "OTO-11-007", "title": "Sistem Engine Kendaraan Ringan", "author": "Muh Riyadi Nurdin", "kelas": "XI", "category": "Otomotif", "total": 5, "rak": [1], "preset": "a2", "qt": "Sistem Engine Kendaraan Ringan", "qa": ["rusyad", "nurdin"], "kn": [11], "cu": 1},
+  {"code": "OTO-12-008", "title": "Sistem Sasis Kendaraan Ringan", "author": "Muh. Rusyad N.", "kelas": "XII", "category": "Otomotif", "total": 5, "rak": [1], "preset": "a2", "qt": "Sistem Sasis Kendaraan Ringan", "qa": ["rusyad", "nurdin"], "kn": [12], "cu": 1},
+  {"code": "OTO-11-009", "title": "Teknik Kendaraan Ringan", "author": "Nanang Sofyan Riyadi", "kelas": "XI", "category": "Otomotif", "total": 31, "rak": [1], "preset": "a2", "qt": "Teknik Kendaraan Ringan", "qa": ["nanang", "riyadi"], "kn": [11], "cu": 0},
+  {"code": "OTO-12-010", "title": "Teknik Kendaraan Ringan", "author": "Nanang Sofyan Riyadi, dkk.", "kelas": "XII", "category": "Otomotif", "total": 30, "rak": [1], "preset": "a2", "qt": "Teknik Kendaraan Ringan", "qa": ["nanang", "riyadi"], "kn": [12], "cu": 0},
+  {"code": "OTO-11-011", "title": "Teknik Sepeda Motor", "author": "Nanang Sofyan Riyadi", "kelas": "XI", "category": "Otomotif", "total": 29, "rak": [1], "preset": "a2", "qt": "Teknik Sepeda Motor", "qa": ["nanang", "riyadi"], "kn": [11], "cu": 0},
+  {"code": "OTO-12-012", "title": "Teknik Sepeda Motor", "author": "Nanang Sofyan Riyadi", "kelas": "XII", "category": "Otomotif", "total": 30, "rak": [1], "preset": "a2", "qt": "Teknik Sepeda Motor", "qa": ["nanang", "riyadi"], "kn": [12], "cu": 0},
+  {"code": "PJK-10-001", "title": "Pendidikan Jasmani, Olahraga & Kesehatan", "author": "Syarifudin, dkk.", "kelas": "X", "category": "PJOK", "total": 5, "rak": [2], "preset": "a3", "qt": "Pendidikan Jasmani, Olahraga dan Kesehatan", "qa": ["syarifudin"], "kn": [10], "cu": 1},
+  {"code": "PJK-11-002", "title": "Pendidikan Jasmani, Olahraga & Kesehatan", "author": "Muhajir", "kelas": "XI", "category": "PJOK", "total": 2, "rak": [2], "preset": "a3", "qt": "Pendidikan Jasmani, Olahraga dan Kesehatan", "qa": ["muhajir"], "kn": [11], "cu": 1},
+  {"code": "PAI-10-001", "title": "Pendidikan Agama Islam & Budi Pekerti", "author": "Nerty Khairiyah", "kelas": "X", "category": "Pendidikan Agama Islam", "total": 3, "rak": [3], "preset": "a3", "qt": "Pendidikan Agama Islam dan Budi Pekerti", "qa": ["nerty", "khairiyah"], "kn": [10], "cu": 1},
+  {"code": "PAI-11-002", "title": "Pendidikan Agama Islam & Budi Pekerti", "author": "Abd. Rahman, dkk.", "kelas": "XI", "category": "Pendidikan Agama Islam", "total": 175, "rak": [2, 3], "preset": "a3", "qt": "Pendidikan Agama Islam dan Budi Pekerti", "qa": ["rahman"], "kn": [11], "cu": 1},
+  {"code": "PAI-12-003", "title": "Pendidikan Agama Islam & Budi Pekerti", "author": "Rohmat Chozin", "kelas": "XII", "category": "Pendidikan Agama Islam", "total": 55, "rak": [2, 3], "preset": "a3", "qt": "Pendidikan Agama Islam dan Budi Pekerti", "qa": ["rohmat", "chozin"], "kn": [12], "cu": 1},
+  {"code": "PAI-10-004", "title": "Pendidikan Agama Islam dan Budi Pekerti", "author": "Ahmad Taufik, dkk.", "kelas": "X", "category": "Pendidikan Agama Islam", "total": 113, "rak": [1, 2, 3], "preset": "a3", "qt": "Pendidikan Agama Islam dan Budi Pekerti", "qa": ["ahmad", "taufik"], "kn": [10], "cu": 1},
+  {"code": "PAI-12-005", "title": "Pendidikan Agama Islam dan Budi Pekerti", "author": "HA. Sholeh Dimyathi, dkk.", "kelas": "XII", "category": "Pendidikan Agama Islam", "total": 2, "rak": [3], "preset": "a3", "qt": "Pendidikan Agama Islam dan Budi Pekerti", "qa": ["sholeh", "dimyathi"], "kn": [12], "cu": 1},
+  {"code": "PPK-11-001", "title": "Panduan Guru Pendidikan Pancasila", "author": "Sri Nurjanah, dkk.", "kelas": "XI", "category": "Pendidikan Pancasila", "total": 2, "rak": [1], "preset": "a4", "qt": "Panduan Guru Pendidikan Pancasila", "qa": ["nurjanah"], "kn": [11], "cu": 1},
+  {"code": "PPK-12-002", "title": "Panduan Guru Pendidikan Pancasila", "author": "Dwi Astuti Setiawan", "kelas": "XII", "category": "Pendidikan Pancasila", "total": 2, "rak": [1], "preset": "a4", "qt": "Panduan Guru Pendidikan Pancasila", "qa": ["astuti", "setiawan"], "kn": [12], "cu": 1},
+  {"code": "PPK-10-003", "title": "Pendidikan Pancasila", "author": "Rochimudin, dkk.", "kelas": "X", "category": "Pendidikan Pancasila", "total": 95, "rak": [1, 2], "preset": "a4", "qt": "Pendidikan Pancasila", "qa": ["rochimudin"], "kn": [10], "cu": 1},
+  {"code": "PPK-12-004", "title": "Pendidikan Pancasila", "author": "Ida Rohayani, dkk.", "kelas": "XII", "category": "Pendidikan Pancasila", "total": 216, "rak": [2, 3], "preset": "a4", "qt": "Pendidikan Pancasila", "qa": ["rohayani"], "kn": [12], "cu": 1},
+  {"code": "PPK-11-005", "title": "Pendidikan Pancasila & Kewarganegaraan", "author": "Tedi Khoiriludin, dkk.", "kelas": "XI", "category": "Pendidikan Pancasila", "total": 86, "rak": [3], "preset": "a4", "qt": "Pendidikan Pancasila dan Kewarganegaraan", "qa": ["tedi", "khoiriludin"], "kn": [11], "cu": 1},
+  {"code": "PPK-10-006", "title": "Pendidikan Pancasila Panduan Guru", "author": "Muhamad Hari. P, H. dkk.", "kelas": "X", "category": "Pendidikan Pancasila", "total": 2, "rak": [1], "preset": "a4", "qt": "Pendidikan Pancasila Panduan Guru", "qa": ["hari"], "kn": [10], "cu": 1},
+  {"code": "MPK-10-001", "title": "Dasar-Dasar Manajemen Perkantoran dan Layanan Bisnis", "author": "Muh. Riyal Ali Syafudin, dkk.", "kelas": "X", "category": "Perkantoran dan Bisnis", "total": 20, "rak": [1], "preset": "a2", "qt": "Dasar-Dasar Manajemen Perkantoran dan Layanan Bisnis", "qa": ["riyal", "syafudin"], "kn": [10], "cu": 1},
+  {"code": "MPK-10-002", "title": "Kearsipan", "author": "M. Lutfi Hakim", "kelas": "X", "category": "Perkantoran dan Bisnis", "total": 1, "rak": [2], "preset": "a2", "qt": "Kearsipan", "qa": ["lutfi", "hakim"], "kn": [10], "cu": 1},
+  {"code": "MPK-10-003", "title": "Korespondensi", "author": "M. Lutfi Hakim", "kelas": "X", "category": "Perkantoran dan Bisnis", "total": 1, "rak": [2], "preset": "a2", "qt": "Korespondensi", "qa": ["lutfi", "hakim"], "kn": [10], "cu": 1},
+  {"code": "MPK-11-004", "title": "Manajemen Perkantoran", "author": "Mulansari Noor Handayani, dkk.", "kelas": "XI", "category": "Perkantoran dan Bisnis", "total": 11, "rak": [1], "preset": "a2", "qt": "Manajemen Perkantoran", "qa": ["mulansari", "handayani"], "kn": [11], "cu": 1},
+  {"code": "MPK-12-005", "title": "Manajemen Perkantoran", "author": "Deni Septianto Sumbogo, dkk.", "kelas": "XII", "category": "Perkantoran dan Bisnis", "total": 15, "rak": [1], "preset": "a2", "qt": "Manajemen Perkantoran", "qa": ["deni", "sumbogo"], "kn": [12], "cu": 1},
+  {"code": "MPK-11-006", "title": "Pengelolaan Rapat atau Pertemuan", "author": "Venan Anantya", "kelas": "XI / XII (Fase F)", "category": "Perkantoran dan Bisnis", "total": 1, "rak": [2], "preset": "a2", "qt": "Pengelolaan Rapat atau Pertemuan", "qa": ["venan", "anantya"], "kn": [11, 12], "cu": 1},
+  {"code": "SEJ-10-001", "title": "Sejarah Indonesia", "author": "Restu Gunawan, dkk.", "kelas": "X", "category": "Sejarah", "total": 4, "rak": [2], "preset": "a4", "qt": "Sejarah Indonesia", "qa": ["restu", "gunawan"], "kn": [10], "cu": 1},
+  {"code": "SBD-10-001", "title": "Seni Budaya", "author": "Zackaria Soetedja", "kelas": "X", "category": "Seni Budaya", "total": 1, "rak": [2], "preset": "a1", "qt": "Seni Budaya", "qa": ["zackaria", "soetedja"], "kn": [10], "cu": 1},
+  {"code": "TIF-10-001", "title": "Dasar-Dasar Pengembangan Perangkat Lunak dan Gim", "author": "Okta Purnawirawan, dkk.", "kelas": "X (Volume 2)", "category": "Teknologi Informasi", "total": 5, "rak": [1], "preset": "a1", "qt": "Dasar-Dasar Pengembangan Perangkat Lunak dan Gim", "qa": ["okta", "purnawirawan"], "kn": [10], "cu": 1},
+  {"code": "TIF-10-002", "title": "Dasar-Dasar Pengembangan Perangkat Lunak dan Gim", "author": "Linda Marwati, dkk.", "kelas": "X", "category": "Teknologi Informasi", "total": 28, "rak": [1], "preset": "a1", "qt": "Dasar-Dasar Pengembangan Perangkat Lunak dan Gim", "qa": ["linda", "marwati"], "kn": [10], "cu": 1},
+  {"code": "TIF-10-003", "title": "Informatika", "author": "Andi Novianto", "kelas": "X", "category": "Teknologi Informasi", "total": 9, "rak": [1], "preset": "a1", "qt": "Informatika", "qa": ["andi", "novianto"], "kn": [10], "cu": 1},
+  {"code": "TIF-10-004", "title": "Koding dan Kecerdasan Artifisial (KA)", "author": "Rudy Setiawan", "kelas": "X", "category": "Teknologi Informasi", "total": 3, "rak": [1], "preset": "a1", "qt": "Koding dan Kecerdasan Artifisial", "qa": ["rudy", "setiawan"], "kn": [10], "cu": 1},
+  {"code": "TIF-12-005", "title": "Kompetisi Keahlian Rekayasa Perangkat Lunak (C3)", "author": "Patwiyanto", "kelas": "XII", "category": "Teknologi Informasi", "total": 2, "rak": [2], "preset": "a1", "qt": "Kompetisi Keahlian Rekayasa Perangkat Lunak", "qa": ["patwiyanto"], "kn": [12], "cu": 1},
+  {"code": "TIF-11-006", "title": "Pemrograman Perangkat Bergerak", "author": "Rosyida Ramadhani", "kelas": "XI / XII", "category": "Teknologi Informasi", "total": 1, "rak": [2], "preset": "a1", "qt": "Pemrograman Perangkat Bergerak", "qa": ["rosyida", "ramadhani"], "kn": [11, 12], "cu": 1},
+  {"code": "TIF-12-007", "title": "Pemrograman Web", "author": "Okta. P, dkk.", "kelas": "XII", "category": "Teknologi Informasi", "total": 5, "rak": [1], "preset": "a1", "qt": "Pemrograman Web", "qa": ["okta", "purnawirawan"], "kn": [12], "cu": 1},
+  {"code": "TIF-11-008", "title": "Rekayasa Perangkat Lunak", "author": "Linda Marwati, dkk.", "kelas": "XI", "category": "Teknologi Informasi", "total": 28, "rak": [1], "preset": "a1", "qt": "Rekayasa Perangkat Lunak", "qa": ["linda", "marwati"], "kn": [11], "cu": 0},
+  {"code": "TIF-12-009", "title": "Rekayasa Perangkat Lunak", "author": "Linda Marwati, dkk.", "kelas": "XII", "category": "Teknologi Informasi", "total": 28, "rak": [1], "preset": "a1", "qt": "Rekayasa Perangkat Lunak", "qa": ["linda", "marwati"], "kn": [12], "cu": 0}
+];
+const DEMO_CODES = ["EKO-01-001", "SAI-01-002", "FIK-01-003", "BHS-01-004"];
+function migrateCatalog(d) {
+  if (d.catVer === CAT_VER) return d;
+  d.books = (d.books || []).filter((b) => !DEMO_CODES.includes(b.code));
+  const have = new Set(d.books.map((b) => b.code));
+  CATALOG_SEED.forEach((b) => { if (!have.has(b.code)) d.books.push({ ...b, stock: b.total, publisher: "", year: null, cover: "", donor: "" }); });
+  d.catVer = CAT_VER;
+  return d;
+}
 function seed() {
   const t = isoToday(), od = addDays(t, -2);
   return {
@@ -721,19 +808,15 @@ function seed() {
       { nis: "2026002", nama: "Muhammad Rizky Pratama", kelasJurusan: "X RPL 3", tipe: "Siswa", valid: "Berlaku selama menjadi siswa/guru", photo: "" },
       { nis: "2026003", nama: "Annisa Rahmawati", kelasJurusan: "XII TSM 1", tipe: "Siswa", valid: "Berlaku selama menjadi siswa/guru", photo: "" }
     ],
-    books: [
-      { code: "EKO-01-001", title: "Kewirausahaan untuk SMK", author: "Mardiyatmo", publisher: "Yudhistira", year: 2024, category: "Ekonomi", stock: 9, preset: "a3", cover: "", donor: "" },
-      { code: "SAI-01-002", title: "Matematika Terapan SMK", author: "Kasmina", publisher: "Erlangga", year: 2024, category: "Sains", stock: 15, preset: "a2", cover: "", donor: "" },
-      { code: "FIK-01-003", title: "Laskar Pelangi", author: "Andrea Hirata", publisher: "Bentang Pustaka", year: 2022, category: "Fiksi", stock: 10, preset: "a1", cover: "", donor: "" },
-      { code: "BHS-01-004", title: "Bahasa Indonesia Kelas XI", author: "Tim Kemendikbud", publisher: "Erlangga", year: 2025, category: "Bahasa Indonesia", stock: 20, preset: "a4", cover: "", donor: "" }
-    ],
+    books: CATALOG_SEED.map((b) => ({ ...b, stock: b.total, publisher: "", year: null, cover: "", donor: "" })),
     loans: [{ id: "TRX-1", nis: "2026001", nama: "Dewi Lestari", kelasJurusan: "XI TKJ 1", bookCode: "FIK-01-003", bookTitle: "Laskar Pelangi", serial: "FIK-01-6683", publisher: "Bentang Pustaka", borrowDate: addDays(od, -7), dueDate: od, returnedDate: null, savedFine: 0 }],
     visits: [
       { id: "V-1", date: t, time: "07:45", nis: "2026001", nama: "Dewi Lestari", kelasJurusan: "XI TKJ 1", type: "Siswa", purpose: "Membaca" },
       { id: "V-2", date: t, time: "08:20", nis: "2026002", nama: "Muhammad Rizky Pratama", kelasJurusan: "X RPL 3", type: "Siswa", purpose: "Belajar / Tugas" }
     ],
     donations: [],
-    accounts: []
+    accounts: [],
+    catVer: CAT_VER
   };
 }
 function loadDb() {
@@ -747,8 +830,9 @@ function loadDb() {
   } catch (e) {}
   return seed();
 }
-let db = loadDb();
+let db = migrateCatalog(loadDb());
 const saveDb = () => { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) { console.warn("Storage penuh"); } };
+saveDb();
 const fineOf = (l) => (l.returnedDate ? Number(l.savedFine || 0) : daysLate(l.dueDate) * FINE);
 const memberOf = (nis) => db.members.find((m) => m.nis === nis);
 
@@ -1309,7 +1393,9 @@ $("book-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const g = (i) => $(i).value.trim(), code = g("bk-code");
   const idx = db.books.findIndex((b) => b.code.toLowerCase() === code.toLowerCase());
+  const old = idx >= 0 ? db.books[idx] : {};
   const it = {
+    ...old,
     code,
     title: g("bk-title"),
     author: g("bk-author"),
@@ -1317,10 +1403,12 @@ $("book-form").addEventListener("submit", (e) => {
     year: Number(g("bk-year")),
     category: g("bk-cat"),
     stock: Number(g("bk-stock")),
+    total: Math.max(Number(g("bk-stock")), Number(old.total || 0)),
     preset: $("bk-preset").value,
     cover: coverTmp || (idx >= 0 ? db.books[idx].cover : ""),
     donor: idx >= 0 ? (db.books[idx].donor || "") : ""
   };
+  if (old.title && old.title !== it.title) { delete it.qt; delete it.qa; delete it.kn; delete it.cu; delete coverCache[code]; }
   if (idx >= 0) db.books[idx] = it; else db.books.push(it);
   saveDb(); renderAll(); e.target.reset(); coverTmp = "";
   flash($("book-fb"), "o", `Buku <b>${esc(it.title)}</b> tersimpan.`);
@@ -1347,6 +1435,7 @@ $("donate-form").addEventListener("submit", (e) => {
   const existingIdx = db.books.findIndex((b) => b.code.toLowerCase() === code.toLowerCase());
   if (existingIdx >= 0) {
     db.books[existingIdx].stock = Number(db.books[existingIdx].stock || 0) + qty;
+    db.books[existingIdx].total = Math.max(Number(db.books[existingIdx].total || 0), Number(db.books[existingIdx].stock || 0) - qty) + qty;
     db.books[existingIdx].donor = donor;
     if (donCoverTmp) db.books[existingIdx].cover = donCoverTmp;
   } else {
@@ -1358,6 +1447,7 @@ $("donate-form").addEventListener("submit", (e) => {
       year,
       category: cat,
       stock: qty,
+      total: qty,
       preset,
       cover: donCoverTmp || "",
       donor
@@ -1402,39 +1492,199 @@ function renderDonations() {
 
 $("cat-q").oninput = renderCatalog;
 
+/* ================= COVER BUKU OTOMATIS (Google Books + Open Library) =================
+   Cover dicari langsung dari katalog nyata berdasarkan judul + pengarang + kelas.
+   Hasil disimpan di browser (localStorage) agar tidak mencari ulang. Jika tidak ada
+   kecocokan yang meyakinkan, kartu memakai sampul bergambar judul (tidak menebak). */
+const COVER_KEY = "pmk_perpus_covers_v1", MISS_TTL = 7 * 86400000;
+const COVER_SEED = {};   /* isi {"KODE": "https://url-cover"} bila ingin menetapkan cover permanen (lihat tombol "Salin Data Cover") */
+let coverCache = {};
+try { coverCache = JSON.parse(localStorage.getItem(COVER_KEY) || "{}") || {}; } catch (e) {}
+const saveCovers = () => { try { localStorage.setItem(COVER_KEY, JSON.stringify(coverCache)); } catch (e) {} };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const cnorm = (s) => String(s || "").toLowerCase().replace(/&/g, " dan ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const CSTOP = new Set(["dan", "untuk", "the", "of", "to", "for", "in", "a", "kelas", "sma", "smk", "ma", "mak", "mak", "edisi", "revisi", "buku", "siswa"]);
+const ctoks = (s) => cnorm(s).split(" ").filter((t) => t && !CSTOP.has(t));
+const ROMAN_N = { ix: 9, x: 10, xi: 11, xii: 12 };
+function classNums(text) {
+  const n = cnorm(text), out = new Set();
+  (n.match(/\b(ix|xii|xi|x)\b/g) || []).forEach((r) => out.add(ROMAN_N[r]));
+  (n.match(/\b(9|10|11|12)\b/g) || []).forEach((d) => out.add(Number(d)));
+  return out;
+}
+function bookHint(b) {
+  const qa = b.qa || cnorm(String(b.author || "").split(",")[0]).split(" ").filter((t) => t.length >= 4).slice(-2);
+  return { qt: b.qt || String(b.title || "").replace(/\([^)]*\)/g, "").trim(), qa, kn: b.kn || [...classNums(b.kelas || "")], cu: b.cu || 0 };
+}
+function pickBest(cands, h) {
+  const q = ctoks(h.qt), sur = h.qa[h.qa.length - 1], fn = h.qa.length > 1 ? h.qa[0] : "";
+  if (!q.length || !sur) return null;                       /* tanpa pengarang -> tidak menebak */
+  const qGuide = q.includes("guru");
+  let best = null, bs = -1e9;
+  for (const c of cands) {
+    const rt = ctoks(c.title), set = new Set(rt);
+    if (!q.every((t) => set.has(t))) continue;               /* semua kata judul harus ada */
+    if (!cnorm(c.authors).includes(sur)) continue;           /* nama pengarang harus cocok */
+    if (!qGuide && (set.has("guru") || set.has("panduan"))) continue; /* jangan tertukar dengan buku guru */
+    const cn = classNums(c.title);
+    if (h.kn.length) {
+      if (cn.size) { if (![...cn].some((n) => h.kn.includes(n))) continue; }   /* kelas harus sama */
+      else if (!h.cu) continue;                                               /* judul sama di banyak kelas -> wajib ada bukti kelas */
+    }
+    const extra = rt.filter((t) => !q.includes(t) && !ROMAN_N[t] && !/^\d+$/.test(t)).length;
+    const sc = (cn.size ? 10 : 0) + (fn && cnorm(c.authors).includes(fn) ? 3 : 0) + (extra === 0 ? 4 : 0) - extra * 0.5;
+    if (sc > bs) { bs = sc; best = c; }
+  }
+  return best;
+}
+async function coverJson(url) {
+  const r = await fetch(url);
+  if (r.status === 429 || r.status === 403) { const e = new Error("rate"); e.rate = true; throw e; }
+  if (!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+const gImg = (il) => { const u = il && (il.thumbnail || il.smallThumbnail); return u ? u.replace(/^http:/, "https:").replace(/&edge=curl/, "") : ""; };
+async function findCover(b) {
+  const h = bookHint(b), sur = h.qa[h.qa.length - 1] || "";
+  if (!sur) return null;
+  const queries = [`intitle:"${h.qt}" inauthor:${sur}`, `${h.qt} ${b.kelas || ""} ${h.qa.join(" ")}`];
+  for (const q of queries) {
+    const d = await coverJson(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=20&printType=books&fields=items(volumeInfo(title,subtitle,authors,imageLinks))`);
+    const cands = (d.items || []).map((it) => { const v = it.volumeInfo || {}; return { title: (v.title || "") + " " + (v.subtitle || ""), authors: (v.authors || []).join(" "), img: gImg(v.imageLinks) }; }).filter((c) => c.img);
+    const hit = pickBest(cands, h);
+    if (hit) return { u: hit.img, s: "Google Books" };
+    await sleep(250);
+  }
+  const d = await coverJson(`https://openlibrary.org/search.json?title=${encodeURIComponent(h.qt)}&author=${encodeURIComponent(sur)}&limit=10&fields=title,subtitle,author_name,cover_i`);
+  const cands = (d.docs || []).filter((x) => x.cover_i).map((x) => ({ title: (x.title || "") + " " + (x.subtitle || ""), authors: (x.author_name || []).join(" "), img: `https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg` }));
+  const hit = pickBest(cands, h);
+  return hit ? { u: hit.img, s: "Open Library" } : null;
+}
+function coverSrc(b) {
+  const c = coverCache[b.code];
+  return b.cover || (c && c.u) || (!(c && c.bad) && COVER_SEED[b.code]) || "";
+}
+function needCover(b) {
+  if (b.cover) return false;
+  const c = coverCache[b.code];
+  if (!c) return !COVER_SEED[b.code];
+  if (c.u) return false;
+  return Date.now() - c.t > MISS_TTL;
+}
+const coverQ = [], coverTries = {};
+let coverBusy = false, coverPause = 0;
+function queueCovers() { db.books.forEach((b) => { if (needCover(b) && !coverQ.includes(b.code)) coverQ.push(b.code); }); runCoverQ(); }
+async function runCoverQ() {
+  if (coverBusy) return;
+  coverBusy = true;
+  while (coverQ.length) {
+    if (Date.now() < coverPause) await sleep(coverPause - Date.now());
+    const code = coverQ.shift(), b = db.books.find((x) => x.code === code);
+    if (!b || !needCover(b)) continue;
+    try {
+      const r = await findCover(b);
+      coverCache[code] = r ? { u: r.u, s: r.s, t: Date.now() } : { m: 1, t: Date.now() };
+      saveCovers(); paintCover(code);
+    } catch (e) {
+      coverTries[code] = (coverTries[code] || 0) + 1;
+      if (e && e.rate && coverTries[code] < 3) { coverPause = Date.now() + 60000; coverQ.unshift(code); }
+    }
+    await sleep(350);
+  }
+  coverBusy = false;
+  updateCatSum();
+}
+function coverInner(b) {
+  const src = coverSrc(b), tag = `<span class="tag">${esc(b.category)}</span>`;
+  if (src) {
+    const c = coverCache[b.code], from = b.cover ? "Diunggah pustakawan" : (c && c.s) || "Sumber cover";
+    return `<img class="cimg" src="${esc(src)}" alt="Sampul ${esc(b.title)}" title="${esc(from)}" loading="lazy" referrerpolicy="no-referrer" data-ccode="${esc(b.code)}" onerror="coverFail(this)">${tag}`;
+  }
+  return `${tag}<div class="cbot"><div class="ct">${esc(b.title)}</div>${b.kelas ? `<div class="cls">Kelas ${esc(b.kelas)}</div>` : ""}</div>`;
+}
+const coverCls = (b) => `cover ${esc(b.preset || "a1")} ${coverSrc(b) ? "real" : ""}`;
+function paintCover(code) {
+  const b = db.books.find((x) => x.code === code), el = document.querySelector(`[data-cover-for="${(window.CSS && CSS.escape) ? CSS.escape(code) : code}"]`);
+  if (!b || !el) return;
+  el.className = coverCls(b); el.innerHTML = coverInner(b); updateCatSum();
+}
+window.coverFail = (img) => {
+  const code = img.dataset.ccode, b = db.books.find((x) => x.code === code);
+  if (!b) return;
+  if (b.cover) { img.remove(); return; }
+  coverCache[code] = { m: 1, bad: 1, t: Date.now() }; saveCovers(); paintCover(code);
+};
+function updateCatSum(shown) {
+  const el = $("cat-sum"); if (!el) return;
+  if (typeof shown === "number") el.dataset.shown = shown;
+  const n = db.books.length, eks = db.books.reduce((a, b) => a + Number(b.total || b.stock || 0), 0), withCover = db.books.filter((b) => coverSrc(b)).length;
+  const sh = el.dataset.shown !== undefined && el.dataset.shown !== "" ? Number(el.dataset.shown) : n;
+  el.innerHTML = `${sh === n ? "" : `Menampilkan <b>${sh}</b> dari `}<b>${n}</b> judul • <b>${eks.toLocaleString("id-ID")}</b> eksemplar koleksi • <span title="Cover dicari otomatis dari Google Books / Open Library">sampul asli ditemukan: <b>${withCover}</b>/${n}${coverQ.length ? " (mencari…)" : ""}</span>`;
+}
+
 function renderCatalog() {
-  const q = $("cat-q").value.trim().toLowerCase();
+  const q = $("cat-q").value.trim().toLowerCase(), fsel = $("cat-filter");
+  const cats = [...new Set(db.books.map((b) => b.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id")), cur = fsel.value;
+  fsel.innerHTML = `<option value="">Semua kategori</option>` + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  fsel.value = cats.includes(cur) ? cur : "";
   const memberMode = !isAdmin() && !!ses;
-  $("cat-grid").innerHTML = db.books.filter((b) => !q || [b.title, b.category, b.author, b.donor || ""].some((x) => x.toLowerCase().includes(q))).map((b) => {
-    const hasStock = Number(b.stock) > 0;
+  const list = db.books.filter((b) => (!fsel.value || b.category === fsel.value) && (!q || [b.title, b.category, b.author, b.donor || "", b.code, b.kelas ? "kelas " + b.kelas : "", (b.rak || []).length ? "rak " + b.rak.join(" ") : ""].some((x) => String(x).toLowerCase().includes(q))));
+  $("cat-grid").innerHTML = list.map((b) => {
+    const hasStock = Number(b.stock) > 0, total = Math.max(Number(b.total || 0), Number(b.stock || 0));
     const rightAction = isAdmin()
-      ? `<button class="ghost" data-delbook="${esc(b.code)}" title="Hapus">🗑</button>`
+      ? `<span><button class="ghost" data-setcover="${esc(b.code)}" title="Ganti sampul (unggah gambar)">🖼</button><button class="ghost" data-delbook="${esc(b.code)}" title="Hapus">🗑</button></span>`
       : memberMode
         ? (hasStock
           ? `<button type="button" class="btn btn-p btn-sm" data-borrow-book="${esc(b.code)}">Pinjam Buku</button>`
           : `<span class="pill p-r">Stok Habis</span>`)
         : "";
+    const meta = [b.kelas ? "Kelas " + b.kelas : "", b.publisher, b.year, b.code].filter(Boolean).map(esc).join(" • ");
     return `
     <article class="book">
-      <div class="cover ${esc(b.preset)} ${b.cover ? "photo" : ""}" ${b.cover ? `style="background-image:url('${b.cover}')"` : ""}>
-        <span class="tag">${esc(b.category)}</span>
-        <div class="ct">${esc(b.title)}</div>
-      </div>
+      <div class="${coverCls(b)}" data-cover-for="${esc(b.code)}">${coverInner(b)}</div>
       <div class="binfo">
         <div>
           <h4>${esc(b.title)}</h4>
           <div class="m">${esc(b.author)}</div>
-          <div class="m">${esc(b.publisher)} • ${esc(b.year)} • ${esc(b.code)}</div>
+          <div class="m">${meta}</div>
+          ${(b.rak || []).length ? `<div class="m">Lokasi: Rak ${b.rak.map(esc).join(", ")}</div>` : ""}
           ${b.donor ? `<div class="m" style="color:var(--mint);font-weight:600;margin-top:3px">Donasi: ${esc(b.donor)}</div>` : ""}
         </div>
         <div class="bfoot">
-          <span>${hasStock ? "Tersedia: " + esc(b.stock) : '<span style="color:var(--red)">Stok habis</span>'}</span>
+          <span>${hasStock ? `Tersedia: ${esc(b.stock)} / ${total} eks.` : '<span style="color:var(--red)">Stok habis</span>'}</span>
           ${rightAction}
         </div>
       </div>
     </article>`;
   }).join("") || `<p class="muted">Buku tidak ditemukan.</p>`;
+  updateCatSum(list.length);
+  queueCovers();
 }
+$("cat-filter").onchange = renderCatalog;
+const coverPick = document.createElement("input");
+coverPick.type = "file"; coverPick.accept = "image/*"; coverPick.style.display = "none"; document.body.appendChild(coverPick);
+let coverPickCode = "";
+$("cat-grid").addEventListener("click", (e) => {
+  const sb = e.target.closest("[data-setcover]");
+  if (sb && isAdmin()) { coverPickCode = sb.dataset.setcover; coverPick.value = ""; coverPick.click(); }
+});
+coverPick.onchange = async () => {
+  const f = coverPick.files[0], b = db.books.find((x) => x.code === coverPickCode);
+  if (!f || !b) return;
+  b.cover = await readImage(f, 520); saveDb(); paintCover(b.code);
+};
+$("cover-refresh").onclick = () => {
+  Object.keys(coverCache).forEach((k) => { if (!coverCache[k].u) delete coverCache[k]; });
+  Object.keys(coverTries).forEach((k) => delete coverTries[k]);
+  saveCovers(); queueCovers(); renderCatalog();
+  flash($("cat-loan-fb"), "o", "Pencarian ulang cover dimulai. Cover yang belum ditemukan akan dicari lagi dari Google Books / Open Library.");
+};
+$("cover-export").onclick = async () => {
+  const m = {}; db.books.forEach((b) => { const c = coverCache[b.code]; if (c && c.u) m[b.code] = c.u; });
+  const txt = JSON.stringify(m, null, 1);
+  try { await navigator.clipboard.writeText(txt); flash($("cat-loan-fb"), "o", `Data cover (${Object.keys(m).length} judul) disalin. Tempel pada <b>COVER_SEED</b> di kode agar cover tetap & tidak perlu dicari ulang di perangkat lain.`); }
+  catch (e) { prompt("Salin data cover ini lalu tempel ke COVER_SEED:", txt); }
+};
 
 function syncCatModalDue() {
   let d = Math.min(MAX_DAYS, Math.max(1, Number($("cm-days").value || 7)));
